@@ -1,0 +1,22 @@
+<!doctype html><html lang=zh-Hant><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>八塗文創｜陶藝與共學包班需求整理單</title>
+<style>*{box-sizing:border-box}body{--ink:#813723;margin:28px auto;max-width:1080px;padding:0 5%;color:#292722;background:#fff9ee;font:16px/1.7 system-ui}header{display:flex;justify-content:space-between;align-items:center;gap:18px;color:var(--ink)}svg{width:28%;flex-shrink:0}h1{font:700 clamp(26px,3.6vw,40px)/1.35 serif;margin:9px 0}main{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start;margin:24px 0}label{display:block;margin-bottom:10px}input,textarea,button{font:inherit;width:100%;padding:10px;border:1px solid #b4b5ab;border-radius:8px;background:white;color:inherit}textarea{font-size:16px;resize:vertical}button{cursor:pointer;width:auto}aside{padding:18px;border-radius:16px;background:var(--ink);color:white}aside textarea,aside button{color:#1c3530}aside button{margin:10px 6px 0 0}progress{width:100%;accent-color:#e4a737}footer{font-size:14px;border-top:1px solid #b4b5ab;padding:18px 0}a{color:var(--ink)}@media(max-width:740px){main{display:block}header{display:block}svg{width:56%;margin-top:16px}aside{margin-top:24px}}@media print{form,button,progress,svg{display:none}main{display:block}aside{color:black;background:white}textarea{height:550px}}</style>
+<header><div>八塗文創　／　非官方試作<h1>陶藝與共學包班需求整理單</h1>整理好需求後，複製給課程團隊評估。</div><svg viewBox="0 0 270 180" aria-hidden="true"><rect width="270" height="180" rx="18" fill="#f3d7ae"/><circle cx="201" cy="45" r="23" fill="#d98c39"/><path d="M0 142Q65 59 135 120T270 80V180H0" fill="#85936c"/><path d="M81 44H148Q124 75 153 92T143 157H81Q43 127 78 96T81 44" fill="#aa5037"/><path d="M69 108Q113 140 163 108M64 119Q116 152 163 119" stroke="#f4d8a4" stroke-width="5" fill="none"/><path d="M155 120H238Q233 157 197 160Q159 151 155 120" fill="#2c534f"/></svg></header>
+<p>可用虛構範例試填。資料不會上傳或儲存，請勿填寫個資。</p>
+<main><form onsubmit="return false"><label>單位與窗口代稱<input maxlength="100" autocomplete="off" placeholder="示例學校／活動組"></label><label>課程對象及年齡層<input maxlength="100" autocomplete="off" placeholder="國小高年級"></label><label>預計參與人數<input maxlength="100" autocomplete="off" placeholder="24 人"></label><label>活動日期與時段<input maxlength="100" autocomplete="off" placeholder="週五下午 2 小時"></label><label>所在地及場地設備<input maxlength="100" autocomplete="off" placeholder="苗栗，教室有洗手台"></label><label>預算範圍<input maxlength="100" autocomplete="off" placeholder="每人 600 元以內"></label><label>手作或共學主題<input maxlength="100" autocomplete="off" placeholder="閱讀共學與陶土創作"></label><button type=button id=demo>帶入範例</button></form>
+<aside><strong id=count></strong><progress aria-label="已填欄位" max="7"></progress><textarea readonly rows=15 aria-label="核對摘要"></textarea><button id=copy>複製摘要</button><button onclick="print()">列印</button><div role=status></div></aside></main>
+<footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer>
+<script>
+function summary(internal,qs,values){
+ const todo=qs.filter((_,i)=>!values[i].trim())
+ const top=internal?'企業絹印課程｜內部報價前核對':'八塗文創團隊您好，想請您協助評估以下包班需求。'
+ const rows=qs.map((q,i)=>q+'：'+(values[i].trim()||'待確認'))
+ const end=internal?(todo.length?'報價前待補：'+todo.join('、'):'已填齊，請確認成本與師資檔期後再報價。'):'煩請協助確認可安排的課程、檔期及估價，謝謝您！'
+ return {count:qs.length-todo.length,text:[top,'',...rows,'',end].join('\n')}
+}
+const qs=["單位與窗口代稱","課程對象及年齡層","預計參與人數","活動日期與時段","所在地及場地設備","預算範圍","手作或共學主題"],demo=["示例學校／活動組","國小高年級","24 人","週五下午 2 小時","苗栗，教室有洗手台","每人 600 元以內","閱讀共學與陶土創作"],inputs=[...document.querySelectorAll('input')],q=s=>document.querySelector(s)
+function refresh(){const r=summary(false,qs,inputs.map(x=>x.value));q('textarea').value=r.text;q('#count').textContent='已填 '+r.count+' / '+qs.length+' 項';q('progress').value=r.count;q('[role=status]').textContent='';q('#copy').disabled=!r.count}
+q('form').oninput=refresh
+q('#demo').onclick=()=>{if(inputs.some(x=>x.value)&&!confirm('以示例替換已填欄位？'))return;inputs.forEach((x,i)=>x.value=demo[i]);refresh()}
+q('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(q('textarea').value);q('[role=status]').textContent='已複製，未傳送。'}catch{q('textarea').select();q('[role=status]').textContent='請手動複製。'}}
+refresh()
+</script></html>

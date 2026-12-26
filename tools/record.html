@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>拾訊｜快訊複盤簿</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; frame-src 'self' about:; form-action 'none'"><style>
+*{box-sizing:border-box}body{background:#0e1626;color:#e8edf6;max-width:1040px;margin:4vw auto;padding:0 5%;font:16px/1.7 system-ui}header{display:flex;align-items:center;justify-content:space-between;color:#a6badd;letter-spacing:2px}h1{font-size:clamp(32px,5vw,52px);margin:20px 0 0}p,footer{color:#b1c1db}textarea{background:#131f35;border:1px solid #394766;border-radius:12px;padding:14px;color:white;font:14px/1.85 monospace;width:100%;white-space:pre;overflow:auto}button{border:none;border-radius:8px;color:#132039;background:#8be0cb;padding:10px 16px;margin:8px 8px 8px 0;cursor:pointer;font:inherit}button+button{background:#c6d4ed}button:disabled{opacity:.4}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:20px 0}article,details{background:#1a2841;padding:16px;border-radius:12px;margin:8px 0}b{font-size:28px;display:block;color:#8be0cb}summary{cursor:pointer}output,.warn{color:#ffc487}footer{font-size:14px;margin:25px 0}li{overflow-wrap:anywhere}svg{width:130px}
+
+html{overflow-wrap:anywhere} input,textarea,select{max-width:100%;min-width:0} @media(max-width:620px){body{padding:16px!important}input,select,button{font-size:16px!important}header{max-width:100%} h1{font-size:27px!important} main{min-width:0}}
+</style>
+<header>ET　/　拾訊　 01<svg viewBox="0 0 140 38" fill="none" stroke="#8be0cb" stroke-width="2"><path d="M0 28H24L36 12L47 30L59 8L73 33L85 17L96 24H140"/><circle cx="59" cy="8" r="5" fill="#8be0cb"/></svg></header>
+<h1>同一根 K，收到幾次通知？</h1>
+<p>針對範例系統 的六種預設訊息。每行先填 K 棒時間，再按 Tab 接上訊息。請統一時區、使用同一市場，勿填收信時間。</p>
+<textarea rows="6" id="data" wrap="off" spellcheck="false" aria-label="貼入時間與快訊"></textarea>
+<button id="save">下載複盤紀錄 JSON</button><button id="reset">載入虛構範例</button><br><output id="err" aria-live="polite"></output>
+<section id="cards"></section><main id="groups"></main>
+<footer>ET.工作坊　／　示範資料，僅供本機試用。關閉前請自行保留結果。</footer>
+<script>
+const patterns=[["頂部反轉候選","當根 K 通過已啟用形態及頂部量價條件，頂部反轉候選。"],["底部反轉候選","當根 K 通過已啟用形態及底部量價條件，底部反轉候選。"],["任一反轉候選","當根 K 通過已啟用形態及量價條件，反轉候選。"],["順勢續多候選","當根放量的順勢續多候選（縮量回檔／短整理／放量推進）。"],["順勢續空候選","當根放量的順勢續空候選（縮量回檔／短整理／放量推進）。"],["任一順勢延續候選","當根放量的順勢延續候選（縮量回檔／短整理／放量推進多空）。"]]
+function analyze(input){
+const rows=input.trim().split(/\r?\n/)
+if(rows.length>2000)throw Error('一次最多 2,000 筆')
+const map=new Map()
+let duplicates=0
+rows.forEach((line,i)=>{
+const bad=()=>{throw Error('第 '+(i+1)+' 行無法辨識，請檢查時間、Tab 分隔與預設訊息。')}
+const m=line.match(/^(\d{4}-\d\d-\d\d \d\d:\d\d)\t([^\s]+) ([a-zA-Z0-9]+)：(.+)收盤=(\d+(?:\.\d+)?)$/)
+if(!m)bad()
+const [,stamp,symbol,interval,body,close]=m
+const time=new Date(stamp.replace(' ','T')+':00Z')
+if(!Number.isFinite(+time)||time.toISOString().slice(0,16).replace('T',' ')!==stamp)bad()
+const label=patterns.find(x=>x[1]===body)?.[0]
+if(!label||!Number.isFinite(Number(close)))bad()
+const key=[stamp,symbol,interval].join(' ')
+if(!map.has(key))map.set(key,{stamp,symbol,interval,items:[],conflict:false})
+const group=map.get(key),match=group.items.find(x=>x.raw===line)
+if(match){match.count++;duplicates++;return}
+group.items.push({label,close,raw:line,count:1})
+if(Number(close)!==Number(group.items[0].close))group.conflict=true
+})
+return {total:rows.length,duplicates,groups:Array.from(map.values()).sort((a,b)=>b.stamp.localeCompare(a.stamp))}
+}
+const el=k=>document.getElementById(k)
+const example=[0,2,2,3,5].map((n,i)=>(i<3?'2026-12-18 10:00':'2026-12-18 11:00')+'\tDEMO 15：'+patterns[n][1]+'收盤='+(i<3?'102.50':i===3?'103.1':'103.2')).join('\n')
+let report
+function show(){
+el('cards').replaceChildren();el('groups').replaceChildren();el('err').textContent='';el('save').disabled=true;report=null
+try{report=analyze(el('data').value)}catch(e){el('err').textContent=e.message;return}
+for(const [k,v] of [['原始通知',report.total],['完全重複',report.duplicates],['K 棒群組',report.groups.length],['收盤價不一致',report.groups.filter(g=>g.conflict).length]]){
+const item=document.createElement('article'),n=document.createElement('b');item.textContent=k;n.textContent=v;item.append(n);el('cards').append(item)}
+for(const g of report.groups){
+const d=document.createElement('details'),s=document.createElement('summary'),ul=document.createElement('ul')
+s.textContent=g.stamp+'　'+g.symbol+' / '+g.interval+'　'+g.items.map(a=>a.label).join(' · ')+(g.conflict?'　請核對收盤價':'')
+if(g.conflict){s.className='warn';d.open=true}
+for(const item of g.items){const li=document.createElement('li');li.textContent=item.raw+'　× '+item.count;ul.append(li)}
+d.append(s,ul);el('groups').append(d)}
+el('save').disabled=false
+}
+el('save').onclick=()=>{if(!report)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));a.download='拾訊.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+el('reset').onclick=()=>{if(confirm('取代目前的輸入內容？')){el('data').value=example;show()}}
+el('data').oninput=show;el('data').value=example;show()
+</script></html>

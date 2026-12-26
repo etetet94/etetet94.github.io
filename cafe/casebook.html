@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>ET 案件日報</title>
+<style>
+body{max-width:1040px;margin:32px auto;padding:0 5%;font:16px/1.65 system-ui;background:#f3f6fa;color:#17294a}header{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #18294a;padding-bottom:16px}h1{font-size:clamp(30px,5vw,50px);letter-spacing:-.04em;margin-bottom:8px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:24px 0}article{background:white;padding:15px;border-radius:12px}article:first-child{background:#153a70;color:white}b{display:block;font-size:34px}div{overflow:auto}table{width:100%;border-collapse:collapse;background:white;white-space:nowrap}td,th{padding:12px;text-align:left;border-bottom:1px solid #e2e7ef}th{background:#dce8fa}tr[data-status=已逾期] td:first-child{color:#a31919;font-weight:bold}input,button,textarea{font:inherit;padding:10px;border-radius:7px;border:1px solid #becada}textarea{white-space:pre;width:100%;box-sizing:border-box;font:15px/1.7 monospace}button{background:#174896;color:white;cursor:pointer}button:disabled{opacity:.4}footer{margin-top:35px;font-size:14px}summary{cursor:pointer;font-weight:bold}details{margin:24px 0}a{color:inherit}@media print{details,button{display:none}body{margin:0;padding:0;font-size:12px}td,th{padding:5px}article:first-child{color:black}main{grid-template-columns:repeat(5,1fr)}}
+</style>
+<header><strong>ET　/　案件日報</strong><input type=date value="2026-12-25" aria-label="報表日期"></header>
+<h1>今天先處理哪一案？</h1>
+<p>依案號保留最高版本，先列未完成且最早到期的案件。文件依檔名分類，不讀取文件內容。</p>
+<main></main><div></div><p role="status"></p>
+<button id="copy">複製內部日報</button> <button id="print">列印或存成 PDF</button>
+<details><summary>更換範例資料或貼上試算表</summary><p>請保留標題，用 Tab 分欄。階段可填待確認、報價中、執行中、已完成。無文件填「無」。內建為虛構資料，實際使用請先移除個資。關閉頁面不保留內容。</p>
+<textarea rows="9" aria-label="工作表資料">案號	版本	來源	階段	負責人	到期日	文件
+ET-101	1	LINE	待確認	企劃組	2026-12-20	需求.pdf
+ET-101	2	LINE	報價中	企劃組	2026-12-25	報價單.pdf
+ET-102	1	表單	執行中	交付組	2026-12-24	合約.pdf
+ET-103	1	電郵	已完成	交付組	2026-12-21	驗收單.pdf
+ET-104	1	LINE	待確認	企劃組	2026-12-29	說明.pdf
+ET-104	1	LINE	待確認	企劃組	2026-12-29	說明.pdf</textarea></details>
+<textarea id="result" readonly rows="6" aria-label="可複製的日報"></textarea>
+<footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer>
+<script>'use strict'
+function summarize(raw, day) {
+  function valid(d) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0,10)===d
+  }
+  if(!valid(day))throw Error('請選擇報表日期')
+  const [header,...rows]=raw.trim().split(/\r?\n/)
+  if(header.trim()!=='案號\t版本\t來源\t階段\t負責人\t到期日\t文件' || !rows.length)throw Error('請貼上含七欄標題的試算表資料')
+  const stages=['待確認','報價中','執行中','已完成']
+  const seen=new Map(),latest=new Map()
+  rows.forEach((row,i)=>{
+    const a=row.split('\t').map(v=>v.trim())
+    const [id,ver,src,stage,owner,due,doc]=a
+    if(a.length!==7||a.some(x=>!x)||!/^\d{1,8}$/.test(ver)||!stages.includes(stage)||!valid(due))throw Error('第 '+(i+2)+' 列欄位、版本、階段或日期有誤')
+    const key=id+'#'+Number(ver),data=JSON.stringify(a)
+    if(seen.has(key)&&seen.get(key)!==data)throw Error('第 '+(i+2)+' 列與同案同版本內容衝突，請先核對')
+    seen.set(key,data)
+    const tags=['報價','合約','發票','驗收'].filter(t=>doc.includes(t))
+    const item={id,ver:+ver,src,stage,owner,due,doc,tag:tags.length===1?tags[0]:'人工核對',status:stage==='已完成'?'結案':due<day?'已逾期':due===day?'今日到期':'進行中'}
+    if(!latest.has(id)||latest.get(id).ver<item.ver)latest.set(id,item)
+  })
+  const cases=[...latest.values()].sort((a,b)=>Number(a.status==='結案')-Number(b.status==='結案')||a.due.localeCompare(b.due)||a.id.localeCompare(b.id))
+  const count=s=>cases.filter(x=>x.status===s).length
+  return {cases,overdue:count('已逾期'),today:count('今日到期'),closed:count('結案'),review:cases.filter(x=>x.tag==='人工核對').length,duplicates:rows.length-seen.size,older:seen.size-latest.size}
+}
+if(typeof module!=='undefined')module.exports=summarize
+</script><script>
+const q=s=>document.querySelector(s)
+function paint(){
+ const main=q('main'),table=document.createElement('table'),result=q('#result'),note=q('[role=status]'),day=q('input').value
+ main.replaceChildren();q('div').replaceChildren();result.value='';q('#copy').disabled=q('#print').disabled=true
+ try{
+ const s=summarize(q('details textarea').value,day)
+ for(const [name,n] of Object.entries({'有效案件':s.cases.length,'已逾期':s.overdue,'今日到期':s.today,'文件待核':s.review,'已完成':s.closed})){
+ const a=document.createElement('article'),b=document.createElement('b');a.textContent=name;b.textContent=n;a.append(b);main.append(a)}
+ for(const [i,row] of [['時程','案號','負責人','期限','階段','文件','來源'],...s.cases.map(x=>[x.status,x.id,x.owner,x.due,x.stage,x.tag,x.src])].entries()){
+ const tr=table.insertRow();tr.dataset.status=row[0];for(const v of row){let cell=document.createElement(i?'td':'th');cell.textContent=v;tr.append(cell)}}
+ q('div').append(table);note.textContent='已排除 '+s.duplicates+' 筆重複資料與 '+s.older+' 筆舊版本。'
+ result.value=['案件日報　'+day,'已逾期 '+s.overdue+' 件，今日到期 '+s.today+' 件，文件待核 '+s.review+' 件。',...s.cases.filter(x=>x.status==='已逾期'||x.status==='今日到期'||x.tag==='人工核對').map(x=>[x.id,x.owner,x.status,x.tag].join(' ｜ '))].join('\n')
+ q('#copy').disabled=q('#print').disabled=false
+ }catch(e){note.textContent=e.message}
+}
+q('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(q('#result').value);q('[role=status]').textContent='日報已複製，尚未傳送。'}catch{q('#result').select();q('[role=status]').textContent='請複製下方已選取的文字。'}}
+q('#print').onclick=()=>window.print();q('input').oninput=q('details textarea').oninput=paint;paint()
+</script></html>
+

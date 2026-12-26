@@ -1,0 +1,28 @@
+<!doctype html><html lang=zh-Hant><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>草地日和｜家庭日籌備單</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; frame-src 'self' about:; form-action 'none'"><style>
+body{margin:auto;max-width:840px;padding:5vw;color:#183e35;background:#faf6e9;font:16px/1.7 system-ui}header{letter-spacing:3px;border-bottom:1px solid;padding-bottom:14px}h1{font: bold clamp(36px,7vw,68px) serif;margin:28px 0 6px}svg{width:100%;display:block}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:16px;margin:24px 0}input{display:block;width:100%;box-sizing:border-box;border:1px solid #82988b;border-radius:8px;background:#fffdf7;padding:10px;font:22px Georgia;color:inherit}article{background:#17493c;color:white;border-radius:18px;padding:24px;white-space:pre-line;font-size:19px}button{background:#f8be61;color:#153a30;padding:12px 22px;border:0;border-radius:30px;font:inherit;margin:16px 6px 12px 0;cursor:pointer}footer{font-size:14px}@media print{button{display:none}article{background:white;color:black}}
+
+html{overflow-wrap:anywhere} input,textarea,select{max-width:100%;min-width:0} @media(max-width:620px){body{padding:16px!important}input,select,button{font-size:16px!important}header{max-width:100%} h1{font-size:27px!important} main{min-width:0}}
+</style>
+<header>ET　/　FIELD NOTES　　01</header><h1>草地日和</h1>家庭日籌備單　／　餐點、野餐墊與雨備
+<svg viewBox="0 0 800 120" aria-hidden="true"><circle cx="605" cy="65" r="51" fill="#f8be61"/><path d="M0 90Q180 -48 440 75T800 42V120H0" fill="#b5c993"/><path d="M0 101Q165 146 482 76T800 85V120H0" fill="#53795f"/><path d="M175 100L242 19H350L413 100" fill="#f5e2b9"/><path d="M175 100L242 19L305 100" fill="#d67951"/><path d="M208 100L242 45L271 100" fill="#203f34"/></svg>
+<p>先以 120 位來賓示範。修改數字即可更新結果，資料只留在此頁。</p>
+<section id="fields"></section><article id="summary" aria-live="polite"></article>
+<button onclick="print()">列印或另存 PDF</button><button onclick="init()">還原範例</button>
+<footer>ET.工作坊　／　示範資料，僅供本機試用。關閉前請自行保留結果。</footer>
+<script>function plan(a,k,s,r,t,m,v){
+ if(![a,k,s,r,t,m,v].every(n=>Number.isInteger(n)&&n>=0&&n<=100000)||!t||!(a+k))throw Error("請填 0 至 100000 的整數，來賓及每墊人數至少一人。")
+ let people=a+k+s, meals=a+k
+ if(v>meals)throw Error("來賓素食份數不可超過來賓人數。")
+ return {people,meals,regular:meals-v,veg:v,mats:Math.ceil(meals/t),extra:Math.max(0,Math.ceil(meals/t)-m),gap:Math.max(0,people-r)}
+}
+if(typeof module!='undefined')module.exports=plan
+
+const box=document.querySelector('section'),out=document.querySelector('article')
+function init(){
+box.innerHTML=['成人','兒童','工作人員','雨備可容納人數','每墊可坐人數','現有野餐墊','來賓素食份數'].map((s,i)=>'<label>'+s+'<input type=number min=0 value="'+[88,32,8,100,6,17,9][i]+'"></label>').join('')
+draw()}
+function draw(){try{let x=plan(...Array.from(box.querySelectorAll('input'),i=>i.valueAsNumber))
+out.textContent=['來賓餐點　'+x.meals+' 份（一般 '+x.regular+'、素食 '+x.veg+'）','野餐墊　需 '+x.mats+' 張，'+(x.extra?'待補 '+x.extra+' 張':'數量足夠'),'雨備　共 '+x.people+' 人，'+(x.gap?'尚缺 '+x.gap+' 人空間':'人數未超出容量')].join('\n')}catch(e){out.textContent=e.message}}
+box.oninput=draw;init()
+</script></html>

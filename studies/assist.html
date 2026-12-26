@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AI 智慧高齡生活助理｜離線互動示例</title>
+<meta name="theme-color" content="#0f766e">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7fb;color:#132238;font-family:'Microsoft JhengHei',Arial,sans-serif}header{height:68px;background:#0f766e;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 7%;position:sticky;top:0;z-index:10}.brand{font-weight:900}button{border:0;border-radius:12px;background:#2563eb;color:white;padding:12px 18px;font-weight:800;cursor:pointer}.gray{background:#64748b}.danger{background:#dc2626}.hero{display:grid;grid-template-columns:1.5fr .7fr;gap:25px;align-items:center;padding:70px 7%;background:linear-gradient(135deg,#0f766e,#2563eb);color:white}.hero h1{font-size:46px;margin:8px 0}.tag{letter-spacing:2px}.status-card{background:rgba(255,255,255,.18);border-radius:28px;padding:30px;backdrop-filter:blur(10px)}.status-card span,.status-card small{display:block}.status-card b{display:block;font-size:40px;margin:14px 0}.panel{background:white;margin:24px 7%;padding:24px;border-radius:22px;box-shadow:0 10px 35px rgba(15,23,42,.08)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:0 7%}.grid .panel{margin:0}.chat{height:330px;overflow:auto;background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:16px}.bubble{padding:13px 15px;border-radius:16px;margin:10px 0;max-width:86%;line-height:1.7}.me{background:#dbeafe;margin-left:auto}.ai{background:#dcfce7}.alert{background:#fee2e2!important;color:#7f1d1d}.row{display:flex;gap:8px;margin-top:14px}.row input{flex:1}input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;margin:6px 0 12px}.result{margin-top:15px;background:#f1f5f9;border-radius:14px;padding:16px;font-weight:800}.family{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.family div{background:#f8fafc;border-radius:16px;padding:18px}.family span{display:block;color:#64748b;margin-bottom:8px}footer{text-align:center;color:#64748b;padding:24px}@media(max-width:900px){.hero,.grid,.family{grid-template-columns:1fr}.hero h1{font-size:34px}.row{flex-wrap:wrap}}
+:root{scroll-padding-top:90px}
+body{line-height:1.55;font-size:18px}
+header{gap:18px}.brand{font-size:19px}
+button,input,select{font:inherit;font-size:17px;min-height:47px}
+button{font-weight:700;line-height:1.4}
+button:hover{filter:brightness(.91)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e1840c;outline-offset:3px}
+button:disabled{opacity:.58;cursor:default}
+header button,.hero button{background:white;color:#0b5860}
+.hero{padding:35px 7%;background:linear-gradient(135deg,#0e7069,#214fc2)}
+.hero p{margin:0 0 16px}.hero .tag{margin:0;font-weight:700;font-size:16px}
+.hero h1{line-height:1.28;letter-spacing:.02em}
+.hero button+button{margin-left:7px;background:#0d475f;color:white}
+.status-card{background:#113d704a;border:1px solid #9ed2fa8c}
+.status-card b{font-size:32px;margin:8px 0}
+.status-card small{font-size:16px}
+h2{font-size:26px;margin:0 0 15px;line-height:1.3}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:13px}
+.head h2{margin:0}.head span{font-size:15px;color:#40546c}
+.chat{height:185px;padding:12px 16px}
+.bubble{width:fit-content;margin:0 0 10px;line-height:1.5;padding:9px 17px;overflow-wrap:anywhere}.bubble:last-child{margin-bottom:0}
+.row{align-items:stretch;flex-wrap:wrap}
+.row input{margin:0;min-width:190px}
+.gray{background:#506381}
+.samples{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.samples button{background:#e3f2f3;color:#10555e;min-height:42px;font-size:16px;padding:9px 15px}
+.samples span{font-size:16px}
+.panel>p,.saved{margin:12px 0 0;color:#415573;font-size:16px}
+.grid .panel{min-width:0}
+.values{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+select{display:block;border:1px solid #b8cbe1;padding:8px 12px;border-radius:11px;color:inherit;background:white;max-width:100%;width:100%;margin:6px 0 12px}
+.values output{display:block;font-size:26px;font-weight:700;color:#14635e}
+.result{font-size:16px}
+ul{list-style:none;padding:0;margin:0}
+li{padding:11px 0;border-bottom:1px solid #d1e2ed}
+#reminders li{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+#reminders button{padding:8px 12px;font-size:16px}
+.family span,footer{color:#40546c}
+footer{font-size:16px;padding:0 7% 24px}
+[tabindex="-1"]:focus{outline:0}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.status-card{padding:14px 20px;border-radius:18px}.status-card b{font-size:24px;margin:0}.status-card span{display:inline;margin-right:12px}.status-card b{display:inline}.status-card small{margin-top:4px}.family{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){body{font-size:17px}header{padding:0 4%;gap:4px}.brand{font-size:16px}header button{padding:9px 11px;font-size:16px}.hero{padding:24px 5%;gap:14px}.hero h1{font-size:clamp(25px,7.5vw,34px)}.hero .tag{font-size:14px}.hero p{font-size:16px}.hero button{padding:10px 14px}.status-card{padding:10px 15px}.status-card small{font-size:14px}.status-card b{font-size:19px}.grid{margin:0 4%;gap:15px}.panel{margin:15px 4%;padding:16px;border-radius:18px}.chat{height:204px;padding:10px}.head{gap:4px}h2{font-size:23px}.bubble{max-width:96%;font-size:16px;padding:10px 12px}.row input{flex-basis:100%}.row button{flex:auto;padding:10px 6px;font-size:16px}.samples span{display:none}.samples button{font-size:15px;padding:8px 10px}.samples{gap:6px}.family{gap:7px}.family div{padding:12px}.values label{font-size:15px}}
+@media(max-width:640px){.chat{height:226px}.hero p{text-wrap:pretty}}
+</style>
+</head>
+<body>
+<header><div class="brand">AI 智慧高齡生活助理</div><button data-view="family">家屬端</button></header>
+<main>
+<section class="hero">
+ <div>
+  <p class="tag">公開介面重現｜離線試用</p>
+  <h1>高齡 AI 生活助理 App</h1>
+  <p>試著聊聊天、記下一則提醒，再切換到家屬端查看。<br>本頁只用示例資料，無法通報求助。</p>
+  <button data-view="assistant">開始使用</button><button data-view="medicine">設定提醒</button>
+ </div>
+ <div class="status-card" aria-live="polite">
+  <span>目前狀態</span><b id="mainStatus">已簽到</b>
+  <small id="mainNote">今天有 1 則提醒待完成</small>
+ </div>
+</section>
+<section id="assistant" class="panel" tabindex="-1">
+ <div class="head"><h2>AI 陪伴助理</h2><span>本機關鍵字回覆，請勿輸入個資</span></div>
+ <div id="chat" class="chat" role="log" aria-label="示例對話" tabindex="0">
+  <div class="bubble ai">早安！今天想聊聊什麼？也可以問我有哪些提醒。</div>
+  <div class="bubble me">今天有什麼提醒？</div>
+  <div class="bubble ai">晚上 8 點有一則用藥提醒。完成後，可以到提醒區打勾。</div>
+ </div>
+ <div class="row">
+  <input id="msg" autocomplete="off" maxlength="100" aria-label="輸入示例對話" placeholder="試試看「想聊聊天」">
+  <button id="send">送出</button><button class="gray" id="voice">模擬語音</button><button class="danger" id="sos">模擬 SOS</button>
+ </div>
+ <div class="samples"><span>試著問</span><button>我想聊聊天</button><button>有哪些提醒？</button><button>今天走幾步？</button></div>
+ <p id="status" role="status">模擬語音使用預設句子，不開啟麥克風。SOS 僅新增本機示例紀錄。</p>
+</section>
+<section class="grid">
+ <div class="panel">
+  <h2>健康資料</h2>
+  <label>切換示例紀錄<select id="sample"><option>早上散步後</option><option>午後閱讀</option><option>傍晚回家</option></select></label>
+  <div class="values"><label>心率（次／分）<output></output></label><label>步數<output></output></label><label>收縮壓（毫米汞柱）<output></output></label><label>舒張壓（毫米汞柱）<output></output></label></div>
+  <button id="saveHealth">更新家屬端示例</button>
+  <div id="healthResult" class="result" role="status">只展示虛構數值，不判斷健康風險。</div>
+ </div>
+ <div class="panel" id="medicine" tabindex="-1">
+  <h2>用藥提醒</h2>
+  <label>內容<select id="remText"><option>用藥提醒</option><option>整理藥盒</option><option>準備回診資料</option><option>打電話給家人</option></select></label>
+  <label>時間<input id="remTime" type="time" value="08:30"></label>
+  <button id="add">新增提醒</button>
+  <p id="notice" role="status">僅在本頁顯示，不會推播通知。</p>
+  <ul id="reminders"></ul>
+ </div>
+</section>
+<section id="family" class="panel" tabindex="-1">
+ <div class="head"><h2>家屬關懷端</h2><button class="gray" data-view="assistant">回到對話</button></div>
+ <div class="family">
+   <div><span>長者狀態</span><b id="familyStatus">已簽到</b></div>
+   <div><span>最後互動</span><b id="lastTalk">今天 08:00</b></div>
+   <div><span>待完成提醒</span><b id="remCount">1</b></div>
+   <div><span>模擬 SOS 紀錄</span><b id="sosCount">0</b></div>
+ </div>
+ <h3>通知紀錄</h3>
+ <ul id="logs"><li>08:00　完成今日簽到</li></ul>
+ <p>本機示例，重新載入即清除。本頁不會聯絡家屬或救援單位。</p>
+ <div class="row"><button class="gray" id="reset">還原示例資料</button></div>
+</section>
+</main>
+<footer>AI 智慧高齡生活助理　／　介面與流程試用版</footer>
+<script>
+const q=s=>document.querySelector(s)
+let reminders=[{time:'20:00',text:'用藥提醒',done:false}]
+const health=[[72,5200,120,80],[76,6310,118,75],[80,8320,122,78]]
+const originalChat=q('#chat').innerHTML
+let sos=0,voice=0
+function jump(id){
+ const panel=document.getElementById(id)
+ panel.focus({preventScroll:true});panel.scrollIntoView({block:'start'})
+}
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>jump(b.dataset.view)
+function now(){return new Date().toTimeString().slice(0,5)}
+function note(text){
+ const li=document.createElement('li')
+ li.textContent=now()+'　'+text
+ q('#logs').prepend(li)
+ q('#lastTalk').textContent='今天 '+now()
+}
+function refresh(){
+ const pending=reminders.filter(r=>!r.done)
+ q('#remCount').textContent=pending.length
+ q('#sosCount').textContent=sos
+ q('#mainNote').textContent='今天有 '+pending.length+' 則提醒待完成'
+ q('#reminders').replaceChildren()
+ reminders.forEach((r,i)=>{
+  const li=document.createElement('li')
+  li.textContent=r.time+'　'+r.text
+  const btn=document.createElement('button')
+  btn.textContent=r.done?'已完成，復原':'打勾完成'
+  btn.setAttribute('aria-label',r.time+' '+r.text+' '+btn.textContent)
+  btn.className=r.done?'gray':''
+  btn.onclick=()=>{
+   r.done=!r.done
+   note((r.done?'已完成':'重新開啟')+r.time+' '+r.text);refresh()
+   q('#reminders').children[i].querySelector('button').focus({preventScroll:true})
+  }
+  li.append(btn);q('#reminders').append(li)
+ })
+}
+function addBubble(text,type){
+ const d=document.createElement('div')
+ d.className='bubble '+type;d.textContent=text
+ q('#chat').append(d);q('#chat').scrollTop=q('#chat').scrollHeight
+}
+function reply(msg){
+ if(/救|緊急|sos|不舒服|頭暈|疼|痛|喘/i.test(msg))return '這是離線示範，無法判斷症狀、通報或求助。'
+ if(/提醒|用藥|吃藥/.test(msg)){
+  const items=reminders.filter(r=>!r.done).map(r=>r.time+' '+r.text)
+  return items.length?'待完成的提醒有 '+items.join('、')+'。':'今天的提醒都完成了。'
+ }
+ if(/步|健康|走路/.test(msg))return '目前選擇的示例步數是 '+health[q('#sample').selectedIndex][1]+' 步，可以切換時間看看。'
+ if(/孤單|聊|難過/.test(msg))return '好啊，我在聽。今天有沒有看到一朵花，或聽到一首喜歡的歌？'
+ if(/家人|家屬/.test(msg))return '按右上方的家屬端，就能看看這次試用留下的紀錄。'
+ return '謝謝你和我分享。還想聊聊今天的心情，還是一起看看提醒呢？'
+}
+function send(){
+ const m=q('#msg').value.trim()
+ if(!m){q('#status').textContent='請先輸入一句話，或選擇下方的示例。';q('#msg').focus();return}
+ addBubble(m,'me');addBubble(reply(m),'ai');q('#msg').value=''
+ note('已使用陪伴對話，內容不寫入家屬紀錄。')
+ q('#status').textContent='已在本機回覆。SOS 僅供模擬，不會聯絡任何人。'
+}
+q('#send').onclick=send
+q('#msg').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()}
+document.querySelectorAll('.samples button').forEach(b=>b.onclick=()=>{q('#msg').value=b.textContent;send()})
+q('#voice').onclick=()=>{
+ q('#msg').value=['我想聊聊天','今天走幾步？','有哪些提醒？'][voice++%3]
+ q('#status').textContent='已填入語音示例，按送出即可試聊。本頁沒有收音。'
+ q('#msg').focus()
+}
+q('#sos').onclick=()=>{
+ sos++;note('模擬 SOS 第 '+sos+' 次，未對外通報。');refresh()
+ q('#status').textContent='已新增第 '+sos+' 筆模擬 SOS。未發出任何求助或通知，可至家屬端檢視。'
+ q('#familyStatus').textContent=q('#mainStatus').textContent='已模擬求助'
+}
+q('#add').onclick=()=>{
+ const time=q('#remTime').value,text=q('#remText').value
+ if(!time){q('#notice').textContent='先選一個時間。';return}
+ if(reminders.some(r=>r.time===time&&r.text===text)){q('#notice').textContent='已經有相同提醒。';return}
+ reminders.push({time,text,done:false});reminders.sort((a,b)=>a.time.localeCompare(b.time))
+ q('#notice').textContent='已加入 '+time+' '+text+'。不會推播通知。';note('新增 '+time+' '+text);refresh()
+}
+function values(){return health[q('#sample').selectedIndex]}
+q('#sample').onchange=()=>{
+ document.querySelectorAll('.values output').forEach((el,i)=>el.value=values()[i])
+ q('#healthResult').textContent='僅為示例資料，不判斷健康風險。'
+}
+q('#saveHealth').onclick=()=>{
+ const [rate,steps,a,b]=values()
+ note('示例紀錄　心率 '+rate+'，血壓 '+a+'/'+b+'，步數 '+steps+'。')
+ q('#healthResult').textContent='已更新本頁家屬紀錄，沒有傳送資料。'
+}
+q('#reset').onclick=()=>{
+ reminders=[{time:'20:00',text:'用藥提醒',done:false}];sos=0;voice=0
+ q('#chat').innerHTML=originalChat;q('#chat').scrollTop=0
+ q('#msg').value='';q('#sample').selectedIndex=0;q('#sample').onchange()
+ q('#remTime').value='08:30';q('#remText').selectedIndex=0
+ q('#logs').innerHTML='<li>08:00　完成今日簽到</li>';q('#lastTalk').textContent='今天 08:00'
+ q('#familyStatus').textContent=q('#mainStatus').textContent='已簽到'
+ q('#notice').textContent='僅在本頁顯示，不會推播通知。'
+ q('#status').textContent='已恢復示例資料。SOS 僅供模擬。'
+ refresh();scrollTo(0,0);q('header button').focus({preventScroll:true})
+}
+q('#sample').onchange();refresh()
+</script>
+</body></html>

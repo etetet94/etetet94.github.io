@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>佳珍海產餐廳｜漁港魚譜・公開重新設計試排</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#123fa2;color:#102f73;font:16px/1.6 "Microsoft JhengHei",sans-serif}
+::selection{background:#ffda77;color:#0a2261}button{background:none;color:inherit;border:none;font:inherit;cursor:pointer;min-height:44px}button:focus-visible{outline:3px solid #ea6035;outline-offset:2px}
+header,main,footer{width:min(91%,1330px);margin:auto}
+header,footer{display:flex;justify-content:space-between;align-items:center;color:#fbf3db;gap:1em;padding:17px 0;letter-spacing:.13em}
+header b{font:700 clamp(21px,2.2vw,34px) "DFKai-SB","KaiTi",serif;letter-spacing:.2em}
+header svg{width:110px}
+main{background:#f7f3d9;padding:clamp(14px,2.3vw,34px)}
+.plate{display:grid;grid-template-columns:75% 25%;position:relative;border-block:4px double;border-bottom:0}
+.art{position:relative;display:grid;align-content:center;overflow:hidden;isolation:isolate}
+.sun{position:absolute;z-index:-1;border-radius:50%;background:#ff5f35;left:33%;width:34%;aspect-ratio:1;top:10%}
+#fish{width:99%;display:block;position:relative}
+.copy{padding:clamp(20px,3vw,42px) 0;align-self:center}
+h1{font:700 clamp(40px,5.8vw,89px)/1.1 "Songti TC","PMingLiU",serif;margin:0 0 5%;letter-spacing:.09em;white-space:nowrap}
+#note{line-height:1.9;margin:0;font-size:clamp(15px,1.22vw,19px);color:#253762}
+nav{display:flex;gap:clamp(10px,2vw,34px);margin:1.2em 0 0;border-top:1px solid #9aa1a0}
+nav button{padding:8px 0;font-weight:700;letter-spacing:.1em;text-align:left}
+nav button[aria-pressed=true],nav button:hover{box-shadow:inset 0 -4px #ed542c}
+.tabs{display:flex;align-items:stretch;border-block:2px solid;font-size:clamp(16px,1.7vw,25px);font-weight:700}
+.tabs button{flex:1;padding:10px 0}
+.tabs button+button{border-left:1px solid}
+.tabs button:hover{background:#dce4d0}
+.tabs button[aria-pressed=true]{color:#fffbe5;background:#123fa2}
+.tabs button:first-child:before,.tabs button:nth-child(2):before,.tabs button:last-child:before{margin-right:10%;font:italic 1em Georgia,serif;content:"壹"}
+.tabs button:nth-child(2):before{content:"貳"}.tabs button:last-child:before{content:"參"}
+.dish{display:grid;grid-template-columns:3fr 5fr max-content;align-items:center;padding:1.1em 0 0;gap:1em}
+h2{font:700 clamp(22px,2.2vw,33px) "DFKai-SB","KaiTi",serif;margin:0}
+.dish p{margin:0}.dish strong{align-self:center;text-align:right;font-size:20px}
+footer{font-size:13px;letter-spacing:.06em}
+@media(prefers-reduced-motion:no-preference){#fish{transition:transform .55s cubic-bezier(.2,.9,.3,1)}.art:hover #fish{transform:translateX(-1.5%) rotate(-2deg)}}
+@media(max-width:820px){.plate{display:block}.art{width:100%}.copy{padding:0 0 20px;display:grid;gap:12px;grid-template-columns:1fr auto;align-items:center}.copy p{grid-column:1/-1;grid-row:2}h1{font-size:clamp(31px,6vw,46px);margin:0}nav{margin:0;border:none}header,footer{padding:12px 0}header svg{display:none}.dish{grid-template-columns:1fr auto;gap:.5em}.dish p{grid-row:2;grid-column:1/-1;font-size:15px}.dish strong{font-size:16px}footer{flex-wrap:wrap;gap:3px;font-size:12px}}
+@media(max-width:490px){.tabs button:before{display:none}.copy{gap:.5em}header{font-size:12px}header b{font-size:19px}nav button{font-size:15px}h1{letter-spacing:.03em}.art{margin:12px 0}}
+</style>
+<header><b>佳珍海產餐廳</b><svg aria-hidden="true" viewBox="0 0 120 30"><g fill="none" stroke="currentColor" stroke-width="3"><path id="wave" d="M0 4q10 11 20 0t20 0t20 0t20 0t20 0t20 0"/><use href="#wave" y="9"/><use href="#wave" y="18"/></g></svg><span>漁港魚譜</span></header>
+<main>
+<div class="plate">
+<div class="art">
+<div class="sun"></div>
+<svg id="fish" viewBox="0 0 810 456" role="img" aria-label="藍墨漁獲版畫">
+<defs>
+<pattern id="scale" width="22" height="20" patternUnits="userSpaceOnUse"><path d="M-2 -1Q16 5 0 11T0 21 M9 -1Q27 5 11 11T11 21" fill="none" stroke="currentColor" stroke-width="1.6"/></pattern>
+<pattern id="hatch" width="7" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(27)"><path d="M1 0V10" stroke="currentColor" stroke-width="3.4"/></pattern>
+<clipPath id="cut"><use href="#profile"/></clipPath>
+<pattern id="sea" width="56" height="28" patternUnits="userSpaceOnUse">
+<g fill="none" stroke="currentColor" stroke-width="1.3"><path id="shell" d="M0 28A28 28 0 0 1 56 28M5 28A23 23 0 0 1 51 28 M10 28A18 18 0 0 1 46 28 M15 28A13 13 0 0 1 41 28 M20 28A8 8 0 0 1 36 28"/><use href="#shell" x="-28" y="14"/><use href="#shell" x="28" y="14"/></g></pattern>
+</defs>
+<path fill="url(#sea)" d="M0 391Q159 326 320 384Q512 444 795 326V437H0Z"/>
+<g transform="rotate(-9 400 220)" fill="#f7f3d9" stroke="currentColor" stroke-width="4.3" stroke-linejoin="round">
+<path id="tail"/><path id="fin"/>
+<path id="profile"/>
+<g clip-path="url(#cut)" stroke="none">
+<path fill="url(#scale)" d="M174 28H723V386H181Q255 214 174 28Z"/>
+<path fill="currentColor" d="M0 0H800V228Q389 95 0 219Z"/>
+<path fill="url(#hatch)" d="M0 0H800V230Q412 113 0 216Z"/>
+<g id="markings"></g>
+<path fill="none" stroke="currentColor" stroke-width="5" d="M188 244Q400 194 674 242"/>
+<path fill="url(#hatch)" d="M0 284Q303 411 714 235V422H0Z"/>
+</g>
+<path d="M166 153Q258 257 151 300M169 168Q229 249 137 277M34 241Q76 253 103 230L92 244M68 256L50 266" fill="none"/>
+<circle cx="123" cy="209" r="22" fill="#f7f3d9"/><circle cx="123" cy="209" r="14" fill="currentColor"/><circle cx="118" cy="203" r="5" stroke="none"/>
+<path fill="url(#hatch)" d="M217 246Q253 285 388 243Q285 206 217 246ZM379 317L480 366L445 293Z"/>
+<path d="M237 249L341 241 M96 222L80 215M141 165L163 180" fill="none"/>
+</g>
+</svg>
+</div>
+<div class="copy"><h1 id="name"></h1><p id="note"></p><nav aria-label="挑選料理方式"><button>清蒸</button><button>炭烤</button><button>煮湯</button></nav></div>
+</div>
+<div class="tabs" role="group" aria-label="選一尾魚看料理"><button>赤鯮</button><button>花腹鯖</button><button>龍虎斑</button></div>
+<div class="dish" aria-live="polite"><h2></h2><p></p><strong></strong></div>
+</main>
+<footer><span>公開重新設計試排</span><span>圖形為示意，菜色與價格皆為虛構示例</span></footer>
+<script>
+const fish=[
+ ['赤鯮','魚身高而側扁，細嫩的魚肉帶一點甜。挑一種做法，看看我們為這尾魚配了什麼。',119,['蔥油蒸赤鯮','薑絲墊底，起鍋淋蔥油，拌一匙魚汁配白飯。',460],['炭香鹽烤赤鯮','薄抹海鹽，搭配金桔與白蘿蔔泥。',480],['赤鯮鮮筍湯','筍片切薄，下鍋吸飽魚湯，撒上青蔥。',510]],
+ ['花腹鯖','背部的波紋一路延伸到尾柄。鯖魚風味濃厚，配酸香的柑橘很合適。',72,['梅汁蒸鯖魚','用酸梅與紫蘇提味，讓梅汁融進魚油。',330],['柚香烤鯖魚','烤到魚皮微微起泡，刨上綠柚皮。',320],['鯖魚味噌湯','配白味噌、豆腐與薑末，湯底濃郁。',350]],
+ ['龍虎斑','厚實的魚身佈滿斑紋。魚肉有彈性，帶皮切塊能多一層口感。',102,['破布子蒸石斑','破布子與豆豉的鹹甘，襯出魚肉的清甜。',680],['蒜香烤石斑','魚排刷上蒜油，附一碟椒鹽。',710],['石斑芋頭鍋','炸芋頭煨進高湯，再加入魚塊和芹菜珠。',760]]
+]
+const q=s=>document.querySelector(s)
+let index=0,mode=0
+function show(){
+ const [name,note,h,...recipes]=fish[index],d=recipes[mode]
+ q('#name').textContent=name;q('#note').textContent=note
+ q('#fish').setAttribute('aria-label',name+'的藍墨版畫')
+ q('#profile').setAttribute('d','M32 241Q120 '+(242-h)+' 276 '+(218-h)+'Q416 '+(194-h)+' 642 211L642 248Q263 '+(215+h*1.9)+' 32 241Z')
+ q('#fin').setAttribute('d','M180 '+(262-h)+' Q239 '+(153-h)+' 307 '+(184-h)+'L295 '+(199-h)+'Q387 '+(174-h)+' 523 173L417 199Z')
+ q('#fin').setAttribute('fill','url(#hatch)')
+ q('#tail').setAttribute('d',index===2?'M592 215Q788 77 752 312Q649 289 592 240Z':'M586 214Q643 218 753 130L702 227L755 333Q674 267 600 247Z')
+ q('#tail').setAttribute('fill','url(#hatch)')
+ q('#markings').innerHTML=Array.from({length:15},(_,i)=>{
+   const x=208+i*25
+   return index===1?'<path stroke="currentColor" stroke-width="8" fill="none" d="M'+x+' 125q-19 25 0 39t0 47"/>':index===2?'<circle cx="'+x+'" cy="'+(216+42*Math.sin(i*2))+'" r="'+(8+i%4*3)+'" fill="currentColor"/>':'<path d="M'+x+' 104l-14 67" stroke="#f7f3d9" stroke-width="2"/>'
+ }).join('')
+ q('h2').textContent=d[0];q('.dish p').textContent=d[1];q('.dish strong').textContent='一份 '+d[2]+' 元'
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===mode))
+ document.querySelectorAll('.tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+}
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{mode=i;show()})
+document.querySelectorAll('.tabs button').forEach((b,i)=>b.onclick=()=>{index=i;show()})
+show()
+</script></html>

@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>整隊｜團體服詢價整理</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; frame-src 'self' about:; form-action 'none'"><style>*{box-sizing:border-box}body{margin:auto;max-width:1050px;padding:4vw;background:#f8f5ec;color:#183e40;font:16px/1.7 system-ui}header,footer{border-top:1px solid #9eae9e;padding:16px 0}h1{font:700 clamp(28px,4vw,48px) serif;margin:12px 0}main{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:18px 0}section{padding:22px;background:white;border-radius:18px;min-width:0}section+section{background:#143e41;color:#fff9ec}textarea,select,button,input{font:inherit;padding:9px;border:1px solid #acbdaf;border-radius:7px;color:#163638;background:#fffef8}textarea{width:100%;display:block;margin:14px 0;tab-size:8;white-space:pre;overflow:auto}select,input{width:100%;margin-bottom:10px}button{cursor:pointer;margin-right:8px;background:#ecca8a;border:none}button:disabled{opacity:.45;cursor:auto}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}strong{font-size:24px;color:#f4d48e}a{color:inherit}small{display:block;margin-top:12px} @media(max-width:710px){main{display:block}section{margin-bottom:14px}}
+html{overflow-wrap:anywhere} input,textarea,select{max-width:100%;min-width:0} @media(max-width:620px){body{padding:16px!important}input,select,button{font-size:16px!important}header{max-width:100%} h1{font-size:27px!important} main{min-width:0}}
+</style>
+<header>ET　／　餐飲營運工具　02　　　匿名提案・非官方提案</header>
+<h1>整隊｜把各店的尺寸表整理成一封詢價信</h1>
+只貼款式、顏色、尺寸、件數四欄。資料留在瀏覽器，請勿填寫姓名。<main>
+<section><b>01　複製試算表中的四欄</b><br>可含標題列，使用 Tab 或半形逗號分隔。
+<textarea rows=7 aria-label="尺寸明細" id=rows>款式,顏色,尺寸,件數
+外場短袖,米白,M,4
+外場短袖,米白,M,3
+外場短袖,米白,L,5
+櫃台上衣,港灣青,XL,2</textarea>
+<label>紙本總件數（選填，核對漏列）<input id=expected inputmode=numeric placeholder="例如 14"></label>
+<label>訂購方式<select id=mode><option>初次訂製</option><option>原款追加</option></select></label>
+<label>打樣<select id=sample><option>想先了解打樣費用及所需時間</option><option>暫不打樣</option></select></label>
+<label>圖稿狀態<select id=art><option>尚未提供圖稿</option><option>AI 或 EPS 檔，文字已建立外框</option><option>CDR 檔，文字已轉曲線</option><option>PSD 檔，請協助確認規格</option></select></label>
+<button id=clear>清空資料</button></section>
+<section><b>02　確認詢價內容</b><p><strong id=count></strong></p><pre id=out></pre><button id=copy>複製文字</button><p role=status id=msg></p><small>沒有送出訂單或附加檔案。各款起訂量及追加條件請洽業務，尺寸以實際版型表為準。</small></section></main>
+<footer>ET.工作坊　／　示範資料，僅供本機試用。關閉前請自行保留結果。</footer>
+<script>
+function group(raw,expected){
+let items=new Map(),sum=0,records=0,lines=raw.split(/\r?\n/),first=true
+if(lines.length>2001)throw Error('請分批貼上，每批至多 2000 筆。')
+for(let [i,line] of lines.entries()){
+ if(!line.trim())continue
+ let row=line.split(/[\t,]/).map(s=>s.trim())
+ if(first&&row.join(',')==='款式,顏色,尺寸,件數'){first=false;continue}
+ first=false
+ if(++records>2000)throw Error('請分批貼上，每批至多 2000 筆。');let [style,color,size,n]=row
+ if(row.length!==4||row.slice(0,3).some(s=>!s||s.length>40||/["\x00-\x1f]/.test(s))||!/^\d{1,5}$/.test(n)||+n===0)throw Error('請檢查第 '+(i+1)+' 行，需四欄、件數 1 至 99999，不支援引號。')
+ let key=JSON.stringify([style,color])
+ if(!items.has(key))items.set(key,new Map())
+ let m=items.get(key);size=size.replace(/[a-z]/g,x=>x.toUpperCase());m.set(size,(m.get(size)||0)+Number(n));sum+=Number(n)
+}
+if(!sum)throw Error('請貼上尺寸資料。')
+if(expected!==''&&(!/^\d+$/.test(expected)||Number(expected)!==sum))throw Error('合計 '+sum+' 件，與核對欄不符。請先核對。')
+return {sum,details:[...items].map(([key,m])=>JSON.parse(key).join(' ／ ')+'　共 '+[...m.values()].reduce((a,b)=>a+b,0)+' 件\n'+[...m].map(([k,v])=>k+' × '+v).join('、')).join('\n\n')}
+}
+const q=id=>document.getElementById(id)
+function update(){
+ q('msg').textContent=''
+ try{let r=group(q('rows').value,q('expected').value.trim())
+ q('count').textContent='合計 '+r.sum+' 件'
+ q('out').textContent='您好，想詢問'+q('mode').value+'，共 '+r.sum+' 件。\n\n'+r.details+'\n\n'+q('sample').value+'。'+q('art').value+'。\n請協助確認各款起訂量、尺寸表、報價及交期，謝謝！'
+ q('copy').disabled=false
+ }catch(e){q('out').textContent=e.message;q('count').textContent='待核對';q('copy').disabled=true}
+}
+document.oninput=update;q('clear').onclick=()=>{q('expected').value=q('rows').value='';for(const id of ['mode','sample','art'])q(id).selectedIndex=0;update()}
+q('copy').onclick=async()=>{try{await navigator.clipboard.writeText(q('out').textContent);q('msg').textContent='已複製，尚未送出。'}catch{q('msg').textContent='請手動選取上方文字複製。'}}
+update()
+</script></html>
+

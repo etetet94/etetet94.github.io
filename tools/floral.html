@@ -1,0 +1,61 @@
+<!doctype html><html lang=zh-Hant><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>花序｜團體花藝備料室</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; frame-src 'self' about:; form-action 'none'"><style>
+*{box-sizing:border-box}body{background:#f6f2e9;color:#293f34;font:16px/1.7 system-ui;margin:auto;max-width:1050px;padding:3vw}header,footer{border-block:1px solid #b3b6a6;padding:12px 0;letter-spacing:1px;font-size:14px}h1,h2{font-family:serif;font-weight:500;margin:10px 0}h1{font-size:clamp(34px,5vw,62px)}h2{font-size:26px}svg{float:right;width:25%;max-height:190px}section{clear:both;display:grid;grid-template-columns:repeat(auto-fit,minmax(137px,1fr));gap:14px}input,select,button,textarea{background:#fffdf9;color:inherit;font:inherit;border:1px solid #b3b6a6;padding:9px;border-radius:7px;width:100%;min-width:0}button{width:auto;cursor:pointer;background:#f3dfcf}select{width:auto}article{margin:20px 0;padding:20px;background:#e6e9dc;border-radius:18px}aside{background:#234637;color:#fff9ed;border-radius:15px;padding:20px;white-space:pre-line}textarea{height:170px;margin:12px 0}main{overflow-x:auto}table{width:100%;min-width:550px;text-align:left}td:first-child{width:29%}td:nth-child(2),td:nth-child(3),td:nth-child(4){width:15%}th{font-size:14px}td:last-child{white-space:nowrap}footer{margin-top:25px}strong{color:#8a3d36}a{color:inherit}@media print{body>*:not(.public){display:none}pre.public{display:block!important;white-space:pre-wrap;font:18px/2 system-ui}}
+
+html{overflow-wrap:anywhere} input,textarea,select{max-width:100%;min-width:0} @media(max-width:620px){body{padding:16px!important}input,select,button{font-size:16px!important}header{max-width:100%} h1{font-size:27px!important} main{min-width:0}}
+</style>
+<header>ET　 /　 BOTANICAL WORKSHOP　　　　企業包班・非官方試作</header>
+<svg viewBox="0 0 220 190" aria-hidden="true"><path d="M100 190Q150 100 98 44M105 177Q94 113 40 95M122 123Q144 88 171 74" stroke="#355948" fill="none" stroke-width="3"/><path fill="#738767" d="M110 165Q97 109 22 136Q63 177 110 165M118 147Q161 92 210 115Q170 155 118 147M104 91Q45 98 34 43Q96 43 104 91"/><g id="petals"></g></svg>
+<h1>花序　備料室</h1>
+<p>先選作品，再依實際耗材與採購包裝調整。<br><strong>所有數字均為示範，非店家報價。</strong> 切換作品會重設材料表。</p>
+<select aria-label="選擇作品"><option>鮮花設計</option><option>永生花創作</option><option>多肉組合</option></select>
+<article><h2>01　活動條件</h2><section id="params"></section></article>
+<h2>02　採購清單</h2><main><table><thead><tr><th>材料及單位</th><th>每份用量</th><th>每包規格</th><th>每包成本</th><th>需購 / 餘量</th><th></th></tr></thead><tbody></tbody></table></main>
+<p><button id="add">＋ 新增材料</button></p>
+<aside aria-live="polite"></aside>
+<p>備品按完整作品份數無條件進位，每項材料整包採購。成本差額未計稅費及未輸入的支出。試估按實際參加人數計價。</p>
+<h2>03　對外討論稿</h2>只顯示課程、人數和試估金額。列印前請核對。<textarea readonly aria-label="對外摘要"></textarea>
+<button id="copy">複製對外摘要</button> <button id="paper">只列印摘要</button> <span role=status></span>
+<pre class=public hidden></pre>
+<footer>ET.工作坊　／　示範資料，僅供本機試用。關閉前請自行保留結果。</footer>
+<script>
+function calc([n,r,fee,travel,price],items){
+ function valid(x,lo,hi){return Number.isInteger(x)&&x>=lo&&x<=hi}
+ if(!valid(n,1,5000)||!valid(r,0,100)||![fee,travel,price].every(x=>valid(x,0,1000000))||!price||!items.length||items.length>50)throw Error('請填 1–5000 人、0–100% 備品、正整數單價，並保留 1–50 項材料。金額上限 100 萬元。')
+ const sets=n+Math.ceil(n*r/100)
+ let materials=0
+ let order=items.map(([name,qty,size,cost])=>{
+ if(!name.trim()||![qty,size].every(x=>valid(x,1,1000))||!valid(cost,0,1000000))throw Error('請填材料名稱、1–1000 的整數用量和規格、0–100 萬元整數包價。')
+ let packs=Math.ceil(sets*qty/size);materials+=packs*cost
+ return [packs,packs*size-sets*qty]
+ })
+ let total=materials+fee+travel
+ return {n,sets,order,materials,total,unit:Math.ceil(total/n),delta:n*price-total,price}
+}
+function summary(title,{n,price}){
+ return ['企業花藝體驗｜初步討論稿',title+'　共 '+n+' 人','每人 NT$'+price.toLocaleString('en-US')+'，預估合計 NT$'+(n*price).toLocaleString('en-US')+'。','請確認日期、地點、作品尺寸及特殊需求。','示範金額，實際內容、稅費、運送及檔期以雙方確認為準。'].join('\n')
+}
+const $=s=>document.querySelector(s),tb=$('tbody'),out=$('textarea'),sel=$('select')
+for(let [x,y,s] of [[97,42,1],[171,70,.75],[39,97,.5]])$('#petals').innerHTML+='<g transform="translate('+x+' '+y+') scale('+s+')">'+Array.from({length:8},(_,i)=>'<ellipse rx="14" ry="22" cy="-18" transform="rotate('+45*i+')" fill="'+(i%2?'#d99079':'#efbaa0')+'"/>').join('')+'<circle r="11" fill="#ac682d"/></g>'
+const menus=[[['主花（枝）',3,10,420],['配葉（枝）',2,12,110],['花器（個）',1,6,510]],[['永生花（朵）',2,6,720],['乾燥配材（束）',1,8,360],['玻璃罩（個）',1,4,500]],[['多肉（株）',3,12,600],['盆器（個）',1,6,390],['介質（份）',1,10,200]]]
+$('#params').innerHTML=['參加人數','備品比例 %','講師及助教費','交通及雜支','每人試估價'].map((s,i)=>'<label>'+s+'<input type=number min=0 value="'+[24,5,4200,800,980][i]+'"></label>').join('')
+function row(values){
+ let tr=tb.insertRow()
+ values.forEach((v,i)=>{let field=document.createElement('input');field.type=i?'number':'text';field.value=v;field.setAttribute('aria-label',document.querySelectorAll('th')[i].textContent);tr.insertCell().append(field)})
+ tr.insertCell();let del=document.createElement('button');del.textContent='移除';del.onclick=()=>{tr.remove();draw()};tr.insertCell().append(del)
+}
+function draw(){
+ let rows=[...tb.rows];rows.forEach(tr=>tr.cells[4].textContent='');$('span').textContent=''
+ try{
+ let x=calc([...$('#params').querySelectorAll('input')].map(i=>i.valueAsNumber),rows.map(tr=>[...tr.querySelectorAll('input')].map((f,i)=>i?f.valueAsNumber:f.value)))
+ rows.forEach((tr,i)=>tr.cells[4].textContent=x.order[i][0]+' 包 / '+x.order[i][1])
+ $('aside').textContent='內部核算　｜　備料 '+x.sets+' 份，含備品 '+(x.sets-x.n)+' 份\n材料 NT$'+x.materials+'　已列成本 NT$'+x.total+'　每人攤提至少 NT$'+x.unit+'\n試估收入減已列成本　NT$'+x.delta+(x.delta<0?'　請檢查預算':'')
+ out.value=summary(sel.value,x)
+ }catch(e){out.value='';$('aside').textContent=e.message}
+ $('pre').textContent=out.value||'資料尚未完整';$('#paper').disabled=$('#copy').disabled=!out.value
+}
+function init(){tb.replaceChildren();menus[sel.selectedIndex].forEach(row);draw()}
+sel.onchange=init;tb.oninput=$('#params').oninput=draw;$('#add').onclick=()=>{row(['',1,1,0]);draw()};$('#paper').onclick=()=>print()
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(out.value);$('span').textContent='已複製'}catch{out.select();$('span').textContent='請手動複製'}}
+init()
+</script></html>

@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>分送茶禮｜壹玖玖捌 非官方試作</title>
+<style>
+*{box-sizing:border-box}body{margin:32px auto;padding:0 5%;max-width:950px;background:#f6f3ea;color:#193f38;font:16px/1.7 system-ui}
+header{position:relative;overflow:hidden;padding:32px;background:#143f38;color:#fff9df;border-radius:4px 70px 4px 4px}svg{position:absolute;right:0;bottom:0;width:44%;opacity:.78}h1{font:normal clamp(27px,5vw,48px) Georgia,serif;position:relative;margin:.5em 0}small{letter-spacing:2px}section{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}input,button,textarea{font:inherit;color:inherit;border:1px solid #c4c9b9;background:white;padding:10px;width:100%;border-radius:4px;min-width:0}button{background:#18463c;color:white;cursor:pointer;width:auto;padding:9px 15px}button:disabled{opacity:.45}article{display:grid;grid-template-columns:2fr 2fr 1fr auto;gap:8px;align-items:end;margin:12px 0}label{min-width:0}output{display:block;border-left:4px solid #c58a40;background:#efe7d5;padding:15px;margin:20px 0}textarea{height:240px}footer{margin:20px 0;font-size:14px}a{color:inherit}@media(max-width:600px){article{grid-template-columns:1fr 1fr;border-top:1px solid #ccc;padding-top:10px}header{padding:20px}svg{opacity:.4}section{grid-template-columns:1fr}}
+</style>
+<header><svg viewBox="0 0 320 195" aria-hidden="true"><circle cx="224" cy="71" r="48" fill="#dfaf69"/><path fill="#568574" d="M0 195Q135 40 320 133V195"/><path fill="#28574a" d="M20 195Q150 160 320 76V195"/><g fill="none" stroke="#efe5b5"><path d="M50 195Q180 156 320 90M94 195Q240 151 320 106M150 195L320 127M203 195L320 148M250 195L320 169"/></g></svg>
+<small>ET　/　壹玖玖捌　非官方試作</small><h1>一份茶禮，分幾站送？</h1>企業贈禮　·　分批配送核對單</header>
+<p>下方為虛構範例。資料留在本頁，重整後還原。請用據點代稱，無須輸入收件人住址。</p>
+<section><label>公司或單位<input id="org" value="示例設計社"></label><label>窗口代稱<input id="contact" placeholder="只填虛構代稱"></label><label>預計總份數<input id="qty" type="number" min="1" value="120"></label><label>每份預算（NT$）<input id="price" type="number" min="1" value="800"></label><label>茶款偏好<input id="tea" value="希望搭配兩款台灣茶"></label><label>提袋、卡片及客製印刷<input id="extra" value="每份附提袋，另詢品牌卡片"></label></section>
+<p>試試看　先讓第二批少 5 份，再補回差額，觀察詢價摘要。</p><button id="demo">載入少 5 份的範例</button> <button id="balance">補足最後一批</button><div id="rows"></div><button id="add">＋ 增加配送批次</button><output id="status" aria-live="polite"></output>
+<textarea id="summary" readonly aria-label="詢價摘要"></textarea><button id="copy">複製詢價摘要</button> <span id="msg"></span>
+<footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer>
+<script>
+function check(q,p,b){
+const ok=n=>Number.isSafeInteger(n)&&n>0
+if(!ok(q)||!ok(p)||!ok(q*p)||!b.length||b.some(x=>!ok(x.n)))return '總份數、預算及各批份數請填有效正整數，至少保留一批。'
+const d=q-b.reduce((a,x)=>a+x.n,0)
+if(d)return d>0?'尚有 '+d+' 份未分配':'分配超出 '+(-d)+' 份'
+if(b.some(x=>!x.place||!x.date))return '請補齊每批的配送地點和希望收貨日。'
+return ''
+}
+const el=id=>document.getElementById(id),v=id=>el(id).value.trim()
+function update(){
+const b=Array.from(document.querySelectorAll('article'),r=>{const [place,date,n]=r.querySelectorAll('input');date.min=today();return {place:place.value.trim(),date:date.value,n:+n.value}})
+const q=+v('qty'),p=+v('price'),error=check(q,p,b)||(b.some(x=>x.date<today())?'希望收貨日已過，請重新選擇。':!v('org')?'請填公司或單位。':'')
+el('msg').textContent=''
+el('status').textContent=error||b.length+' 批共 '+q+' 份，預算合計 NT$ '+(q*p).toLocaleString('en-US')+(v('contact')?'':'。請填寫虛構代稱。')
+el('copy').disabled=!!error
+el('summary').value=error?'':[
+'壹玖玖捌團隊您好，','我們是'+v('org')+'，想詢問企業茶禮方案，共 '+q+' 份，每份預算 NT$ '+p+'。','茶款偏好｜'+(v('tea')||'請推薦'),'客製需求｜'+(v('extra')||'待確認'),...b.map((x,i)=>'第'+(i+1)+'批｜'+x.date+' 到貨｜'+x.place+'｜'+x.n+' 份'),'煩請協助確認可行日期、運費及客製費用，謝謝您。',v('contact')||'【請補窗口代稱】'].join('\n')
+}
+function today(days=0){let d=new Date();d.setDate(d.getDate()+days);return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function add(place='',days=0,n=''){
+let r=document.createElement('article')
+r.innerHTML='<label>配送地點<input></label><label>希望收貨日<input type=date></label><label>份數<input type=number min=1></label><button>移除</button>'
+let f=r.querySelectorAll('input');f[0].value=place;f[1].value=days?today(days):'';f[2].value=n
+r.querySelector('button').onclick=()=>{r.remove();update()};el('rows').append(r);update()
+}
+el('demo').onclick=()=>{
+if(!confirm('將以 120 份範例取代目前的配送批次和總份數，其他資料保留。繼續嗎？'))return
+el('qty').value='120';el('rows').replaceChildren();add('台北總部',21,80);add('台中辦公室',25,35)
+}
+el('balance').onclick=()=>{
+const inputs=[...document.querySelectorAll('article input[type=number]')]
+const total=+v('qty'),sum=inputs.reduce((a,i)=>a+Number(i.value),0)
+if(!inputs.length||!Number.isSafeInteger(total)||inputs.some(i=>!Number.isSafeInteger(+i.value)||+i.value<1)||sum>=total){el('msg').textContent='僅在各批數量有效且尚未分配完時可補足。';return}
+inputs.at(-1).value=+inputs.at(-1).value+(total-sum);update()
+}
+el('add').onclick=()=>add();document.addEventListener('input',update)
+el('copy').onclick=async()=>{update();if(!v('summary'))return;try{await navigator.clipboard.writeText(v('summary'));el('msg').textContent='已複製'}catch{el('summary').select();el('msg').textContent='已選取，請手動複製'}}
+add('台北總部',21,80);add('台中辦公室',25,40)
+</script></html>
+

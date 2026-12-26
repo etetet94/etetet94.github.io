@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>一版一味｜濾掛訂製核對單</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; frame-src 'self' about:; form-action 'none'"><style>
+*{box-sizing:border-box}body{margin:auto;max-width:900px;padding:4vw;background:#faf4e8;color:#40231b;font:16px/1.7 system-ui}header{border-bottom:1px solid #bba598;letter-spacing:3px}svg{width:clamp(90px,24vw,200px);float:right}h1{font:600 clamp(36px,7vw,66px) Georgia,serif;margin:32px 0 0}h2{font-size:19px;margin:0}p{max-width:580px}section{clear:both;padding:16px 0}fieldset{display:grid;grid-template-columns:2fr 2fr 1fr auto;gap:12px;border:0;border-top:1px solid #bba598;padding:16px 0;margin:0;align-items:end}input,button,textarea{font:inherit;border:1px solid #bba598;border-radius:8px;color:inherit;background:#fffcf6;padding:9px;min-width:0;width:100%}button{cursor:pointer;background:#f6cb87;width:auto;padding:9px 16px;border:none}fieldset button{background:#ecdcd1}aside{padding:22px;background:#41241b;color:#fff8ef;border-radius:18px;margin:18px 0}strong{font-size:23px;color:#ffda9a}textarea{display:block;height:155px;margin:14px 0}footer{font-size:14px}a{color:inherit}output{grid-column:1/-1;color:#924328}nav{display:flex;flex-wrap:wrap;gap:10px}@media(max-width:630px){fieldset{grid-template-columns:1fr 1fr}svg{margin-top:10px}}@media print{button,nav,textarea{display:none}aside,strong{background:white;color:black}}
+
+html{overflow-wrap:anywhere} input,textarea,select{max-width:100%;min-width:0} @media(max-width:620px){body{padding:16px!important}input,select,button{font-size:16px!important}header{max-width:100%} h1{font-size:27px!important} main{min-width:0}}
+</style>
+<header>ET　／　COFFEE EDITIONS　01</header>
+<svg viewBox="0 0 200 172" aria-hidden="true"><g transform="rotate(12 132 80)"><rect x="79" y="22" width="104" height="134" fill="#b95c36"/><path d="M88 30H174M88 148H174" stroke="#efbb94"/></g><g transform="rotate(-9 70 92)"><rect x="15" y="12" width="108" height="146" fill="#294d42"/><path d="M24 21H114M24 148H114" stroke="#f0d6ac"/><circle cx="69" cy="78" r="34" fill="#f7ce8b"/><ellipse cx="69" cy="78" rx="17" ry="24" fill="#5a3026" transform="rotate(32 69 78)"/><path d="M82 58Q61 65 69 78T56 98" fill="none" stroke="#f7ce8b" stroke-width="3"/><text x="69" y="131" fill="white" text-anchor="middle" font-family="Georgia">DRIP BAG</text></g></svg>
+<h1>一版一味</h1><h2>客製濾掛咖啡・詢價前核對</h2>
+<p>每個版面搭配一種口味，分別以 500 包起算。相同組合請合併成一列。預填為範例，可直接修改。</p>
+<section></section><nav><button id="more">＋ 增加組合</button><button id="reset">還原範例</button></nav>
+<aside><strong aria-live="polite"></strong><textarea readonly aria-label="詢價摘要"></textarea><button id="copy">複製詢價摘要</button> <button onclick="print()">列印</button> <span role="status"></span></aside>
+<footer>ET.工作坊　／　示範資料，僅供本機試用。關閉前請自行保留結果。</footer>
+<script>
+function check(rows){
+ let seen=new Set(),total=0,missing=0
+ if(!rows.length)throw Error('請新增至少一組')
+ let detail=rows.map(([art,flavor,n],i)=>{
+ let key=JSON.stringify([art.trim(),flavor.trim()]).normalize('NFKC').toLowerCase()
+ if(!art.trim()||!flavor.trim()||!Number.isInteger(n)||n<1||n>999999)throw Error('第 '+(i+1)+' 組請填版面、口味及 1 至 999999 的整數包數')
+ if(seen.has(key))throw Error('第 '+(i+1)+' 組與前面重複，請合併包數')
+ seen.add(key);total+=n;let gap=Math.max(0,500-n);missing+=gap
+ return gap?'還差 '+gap+' 包':'已達起訂量'
+ })
+ return {detail,total,missing}
+}
+const el=s=>document.querySelector(s),list=el('section'),note=el('textarea'),copy=el('#copy')
+function add(a='',b='',n=500){
+ let f=document.createElement('fieldset')
+ f.innerHTML='<label>版面名稱<input maxlength=50></label><label>口味<input maxlength=50></label><label>包數<input type=number min=1 max=999999></label><button>移除</button><output></output>'
+ f.querySelectorAll('input').forEach((x,i)=>x.value=[a,b,n][i])
+ f.querySelector('button').onclick=()=>{f.remove();draw()};list.append(f);draw()
+}
+function draw(){
+ el('span').textContent='';let fs=[...list.children];let rows=fs.map(f=>{f.querySelector('output').textContent='';let [a,b,c]=f.querySelectorAll('input');return [a.value.trim(),b.value.trim(),c.valueAsNumber]})
+ try{
+ let {detail,total,missing}=check(rows)
+ fs.forEach((f,i)=>f.querySelector('output').textContent=detail[i])
+ el('strong').textContent='原需 '+total+' 包　｜　'+(missing?'補足後共 '+(total+missing)+' 包':'各組皆達起訂量')
+ note.value=['您好，想請教以下濾掛咖啡組合的製作條件與報價。',...rows.map(([a,b,n],i)=>a+' ／ '+b+' ／ '+n+' 包（'+detail[i]+'）'),'原需求合計 '+total+' 包。'+(missing?'請另提供各組補足起訂量後共 '+(total+missing)+' 包的方案。':''),'謝謝您！'].join('\n')
+ copy.disabled=false
+ }catch(e){note.value='';copy.disabled=true;el('strong').textContent=e.message}
+}
+function reset(){list.replaceChildren();add('春日花園','藍山風味',650);add('海岸日光','曼巴',350)}
+el('#reset').onclick=reset;el('#more').onclick=()=>add();list.oninput=draw
+copy.onclick=async()=>{try{await navigator.clipboard.writeText(note.value);el('span').textContent='已複製'}catch{note.select();el('span').textContent='請手動複製選取文字'}}
+reset()
+</script></html>

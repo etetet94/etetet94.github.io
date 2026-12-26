@@ -1,0 +1,122 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>對幀｜系列課程改版交接</title>
+<style>
+*{box-sizing:border-box}body{background:#10181d;color:#edf3f0;margin:auto;max-width:1220px;padding:3%;font:16px/1.65 system-ui,sans-serif}header,footer,.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}header,footer{padding:12px 0;border-block:1px solid #5a7079;color:#c3d5dc}h1{font-size:clamp(28px,4vw,46px);margin:22px 0 4px}h2{font-size:20px;margin:12px 0}p{margin:6px 0 16px;color:#c3d5dc}b{color:#8ae7cd}button,select,textarea{font:inherit;color:inherit;background:#17262e;border:1px solid #7997a2;border-radius:5px;padding:9px;max-width:100%}button,select,summary{cursor:pointer}button:disabled{opacity:.55;cursor:default}button:hover:enabled{border-color:#8ae7cd}button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #ffbf74;outline-offset:3px}#go{background:#89e6cc;color:#0a2522;font-weight:700;padding-inline:24px}section{display:grid;grid-template-columns:1fr 1fr;gap:20px}textarea{display:block;width:100%;height:180px;font:15px/1.8 Consolas,monospace;tab-size:5;white-space:pre;overflow:auto}article{min-width:0}small{display:block;color:#c3d5dc;margin-bottom:6px}.bar{margin:16px 0}.warn,#error{color:#ffbf74}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:11px 6px;border-bottom:1px solid #435960}th{color:#b4cbd3}td:nth-child(2),td:nth-child(3){font:16px monospace;white-space:nowrap}td:last-child{overflow-wrap:anywhere;max-width:360px}#rail{display:flex;gap:4px;margin:12px 0}#rail span{height:8px;border-radius:2px;background:#82dbc4;flex:1}#rail .review{background:#ffbf74}footer{margin-top:32px;font-size:14px;overflow-wrap:anywhere}details{margin-block:20px}summary{padding:8px 0}#error{white-space:pre-wrap}#status{padding-top:8px}.actions{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:760px){body{padding:18px}section{display:block}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}tbody,tr,td{display:block}tr{padding:10px 0;border-bottom:1px solid #5a7079}td{border:0;padding:2px}td:before{content:attr(data-col);display:inline-block;font:14px system-ui;color:#b4cbd3;min-width:65px}td:last-child{max-width:none}textarea{height:145px}}
+@media print{body,th,td,b,.warn,header,footer,p{color:black;background:white}section,button,.actions,details,#rail,.bar:first-of-type,select{display:none}tr{break-inside:avoid}}
+</style>
+<header><b>對幀　／　系列課程改版交接</b><span>離線處理 · 不需上傳影片</span></header>
+<main><h1>改剪後，這條意見在哪一秒？</h1>
+<p>按單元分開計算。若原畫面已被剪掉或替換，保留原意見，交給剪輯師回看。</p>
+<div class=bar><label>版本 <select id=stage><option>順剪 → A Copy</option><option>A Copy → Final</option><option>Final → 勘誤</option></select></label><label>每秒幀數 <select id=fps><option>24</option><option>25</option><option>30</option><option>50</option><option>60</option></select></label><button id=example>還原範例</button></div>
+<section><article><h2><label for=cuts>01　剪輯變更</label></h2><small>單元、舊版起點、移除時長、新增時長</small><textarea id=cuts spellcheck=false></textarea></article>
+<article><h2><label for=notes>02　舊版意見</label></h2><small>單元、舊版時間碼、意見</small><textarea id=notes spellcheck=false></textarea></article></section>
+<details><summary>試算表貼上格式與邊界</summary><p>不含標題列，欄位以 Tab 分隔，時間為 時:分:秒:幀。單元編號 01 與 1 視為同一課。匯出單元定位 JSON 後，在雙版審片台選擇同單元的 A、B 影片和 JSON。每個單元最多送審 200 條，意見最多 280 字。已替換的鏡頭定位於替換段開頭，並非原畫面的精確對應。每個輸入區最多 500 列。只支援整數固定幀率，兩版必須相同，時間軸均從零開始。請勿套用於變速、片段搬移、重疊轉場或 29.97 fps。</p><p>變更一律用舊版座標，移除區間含起點、不含終點。純插入會把原起點向後推。相同起點或重疊變更請合併再貼。沒有登記變更的單元僅列原碼，需確認是否漏填。試算無法驗證影片長度，交件前仍須核對成片。</p></details>
+<div class=bar><button id=go>重算時間碼</button><div class=actions><label>送審單元 <select id=unit aria-label="送審單元" disabled></select></label><button id=handoff disabled>匯出單元定位 JSON</button><button id=download disabled>下載交接 CSV</button><button id=clear>清空</button></div></div>
+<div id=error role=alert></div><div id=status role=status></div><div aria-hidden=true id=rail></div>
+<table aria-label="意見對照"><thead><tr><th>單元</th><th>原時間</th><th>新時間</th><th>判定</th><th>意見</th></tr></thead><tbody></tbody></table>
+</main><footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer>
+<script>
+const $=id=>document.getElementById(id)
+function transfer(edits,comments,fps){
+ const fail=m=>{throw Error(m)}
+ const read=(s,name,n)=>{
+  const lines=s.replace(/^\uFEFF/,'').split(/\r?\n/),out=[]
+  lines.forEach((l,i)=>{
+   if(!l.trim())return
+   const fields=l.split('\t').map(v=>v.trim()),where=name+'第 '+(i+1)+' 列'
+   if(fields.length!==n||fields.some(x=>!x))fail(where+' 欄數或空白有誤')
+   if(!/^\d{1,3}$/.test(fields[0])||+fields[0]<1)fail(where+' 單元限 1 至 999')
+   out.push([+fields[0],where,...fields.slice(1)])
+  })
+  if(out.length>500)fail(name+'超過 500 列')
+  return out
+ }
+ const frames=(s,w)=>{
+  if(!/^\d{2}:[0-5]\d:[0-5]\d:\d{2}$/.test(s))fail(w+' 時間碼格式有誤')
+  const [h,m,b,f]=s.split(':').map(Number)
+  if(f>=fps)fail(w+' 幀數不可達 '+fps)
+  return ((h*60+m)*60+b)*fps+f
+ }
+ const tc=x=>[Math.floor(x/fps/3600),Math.floor(x/fps/60)%60,Math.floor(x/fps)%60,x%fps].map(n=>String(n).padStart(2,'0')).join(':')
+ const groups=new Map()
+ for(const [unit,w,s,d,a] of read(edits,'變更',4)){
+  const start=frames(s,w),del=frames(d,w),add=frames(a,w)
+  if(!del&&!add)fail(w+' 沒有時長變動或替換')
+  if(!groups.has(unit))groups.set(unit,[])
+  groups.get(unit).push({start,end:start+del,delta:add-del,w})
+ }
+ for(const list of groups.values()){
+  list.sort((a,b)=>a.start-b.start)
+  list.forEach((e,i)=>{if(i&&(e.start<list[i-1].end||e.start===list[i-1].start))fail(e.w+' 與'+list[i-1].w+'重疊或同起點')})
+ }
+ const input=read(comments,'意見',3)
+ if(!input.length)fail('請提供舊版意見')
+ return input.map(([unit,w,s,note])=>{
+  const at=frames(s,w),list=groups.get(unit)
+  let newer=at
+  if(!list)return [unit,s,'—','未登記變更',note]
+  for(const e of list){
+   if(at<e.start)break
+   if(at<e.end)return [unit,s,'—','原畫面有變',note,e.delta+e.end-e.start>0?e.start+newer-at:null]
+   newer+=e.delta
+  }
+  if(newer>=360000*fps)fail(w+' 新時間超過 99 小時範圍')
+  return [unit,s,tc(newer),newer===at?'原碼保留':'已換算',note]
+ })
+}
+let report=[]
+function handoff(unit){
+ const fps=+$('fps').value
+ function frame(s){const [h,m,b,f]=s.split(':').map(Number);return ((h*60+m)*60+b)*fps+f}
+ const list=report.filter(r=>r[0]===unit)
+ if(!list.length||list.length>200||list.some(r=>r[4].length>280))throw Error('每單元需 1 至 200 條，每條意見最多 280 字。')
+ if(list.some(r=>r[3]==='未登記變更'))throw Error('本單元未登記變更，請先核對。')
+ const items=list.map(([,old,next,flag,memo,alt])=>[frame(old),next!=='—'?frame(next):alt??null,(flag==='原畫面有變'?(alt==null?'【已移除】':'【替換段起點】'):'')+memo])
+ return {format:'ET-Points-1',unit,fps,items,stage:$('stage').value}
+}
+$('handoff').onclick=()=>{
+ $('error').textContent=''
+ try{
+ const payload=handoff(+$('unit').value)
+ const url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}))
+ const a=document.createElement('a');a.href=url;a.download='對幀-'+payload.unit+'-'+payload.fps+'fps.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+ }catch(e){$('error').textContent=e.message}
+}
+
+function reset(){
+ report=[];$('unit').replaceChildren();$('unit').disabled=$('handoff').disabled=$('download').disabled=true;$('status').textContent='輸入已變更，請重算。';$('error').textContent=''
+ document.querySelector('tbody').replaceChildren();$('rail').replaceChildren()
+}
+function show(){
+ reset()
+ try{
+ report=transfer($('cuts').value,$('notes').value,+$('fps').value)
+ let review=0
+ for(const row of report){
+ const r=document.querySelector('tbody').insertRow(),mark=document.createElement('span')
+ if(row[2]==='—'){r.className='warn';mark.className='review';review++}
+ $('rail').append(mark)
+ row.slice(0,5).forEach((v,i)=>{const c=r.insertCell();c.textContent=v;c.dataset.col=document.querySelectorAll('th')[i].textContent})
+ }
+ $('status').textContent=$('stage').value+'　'+$('fps').value+' fps　／　'+report.length+' 條意見，'+review+' 條需回看'
+ for(const n of new Set(report.map(r=>r[0])))$('unit').add(new Option('單元 '+n,n))
+ $('unit').disabled=$('handoff').disabled=$('download').disabled=false
+ }catch(e){$('error').textContent=e.message;$('status').textContent=''}
+}
+function example(){
+ $('fps').value='24';$('stage').selectedIndex=0
+ $('cuts').value='01\t00:00:00:00\t00:00:00:00\t00:00:06:00\n01\t00:02:00:00\t00:00:04:12\t00:00:00:00\n02\t00:01:15:00\t00:00:08:00\t00:00:08:00'
+ $('notes').value='01\t00:00:12:08\t字卡出現時，老師還沒說到關鍵詞\n01\t00:02:02:00\t這句口誤請刪除\n01\t00:02:04:12\t地圖箭頭應指向東北方\n02\t00:01:17:03\t確認配角旁白與示意圖同步\n02\t00:03:40:00\t結語字幕漏了句號'
+ show()
+}
+$('download').onclick=()=>{
+ if(!report.length)return
+ const cell=x=>{let s=String(x);if(/^[\s\u0000-\u001f]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
+ const rows=[['版本','fps','單元','原時間','新時間','判定','意見'],...report.map(r=>[$('stage').value,$('fps').value,...r.slice(0,5)])]
+ const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
+ const a=document.createElement('a');a.href=url;a.download='對幀交接.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+for(const el of document.querySelectorAll('textarea,#fps,#stage'))el.oninput=reset
+$('clear').onclick=()=>{$('notes').value=$('cuts').value='';reset();$('status').textContent='已清空。';$('cuts').focus()}
+$('go').onclick=show;$('example').onclick=example;example()
+</script></html>

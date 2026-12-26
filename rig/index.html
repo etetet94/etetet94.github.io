@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1017">
+<title>3D 主機配單｜ET.工作坊</title>
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+</head>
+<body>
+<main>
+ <section class="stage" aria-label="主機外觀">
+  <div id="viewer"></div>
+  <header><strong>ET<span>.</span></strong><span id="hint">拖曳旋轉 · 滾輪或雙指縮放</span></header>
+  <div class="views" role="group" aria-label="模型視角">
+   <button id="iso">重設視角</button><button id="side">側視</button><button id="explode" aria-pressed="false">零件拆解</button>
+  </div>
+ </section>
+ <section class="panel" aria-labelledby="title">
+  <div class="head"><h1 id="title">3D 主機配單</h1><button id="reset">還原配置</button></div>
+  <p class="base">基本組 NT$ 16,000 · 八核處理器、主機板、32 GB 記憶體、1 TB 固態硬碟與 850 W 電源</p>
+  <div id="choices"></div>
+  <div class="total"><span>試算合計</span><output id="price" aria-live="polite"></output></div>
+  <p class="note">示意模型與範例價格，僅供體驗，非實際報價。</p>
+ </section>
+</main>
+</body></html>

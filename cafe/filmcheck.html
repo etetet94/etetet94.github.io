@@ -1,0 +1,125 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';media-src blob:"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>映前｜三分鐘影片補件初檢</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:3.5%;color:#2e2522;background:#faf6ef;font:17px/1.6 system-ui}header,footer,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}header,footer{border-block:1px solid #75483b;padding:12px 0;font-size:15px}h1,h2{font-family:serif}h1{font-size:clamp(32px,4vw,45px);line-height:1.3}h2{font-size:21px;margin-top:0}p{margin:10px 0 16px}main{margin:24px 0}section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:4%}label{display:block;padding-block:9px}textarea,input,button{font:inherit;max-width:100%;accent-color:#8e351d}input[type=file]{display:block;width:100%;font-size:15px}input::file-selector-button,button,textarea{border:1px solid #83675b;padding:10px;color:inherit;background:white;border-radius:4px;cursor:pointer}textarea{width:100%;cursor:text;font:16px/1.6 monospace}input[type=checkbox]{width:20px;height:20px;vertical-align:middle}#scan{background:#862f1b;color:white}aside{background:#232329;color:#f7eedd;padding:24px;border-top:9px solid #e7794d;overflow-wrap:anywhere}small{display:block;font-size:14px}#results>div{border-bottom:1px solid #676369;padding:12px 0}b{color:#ffba84}.ok{color:#a6e1c0}a{color:#743522}summary{cursor:pointer}details{margin:22px 0}footer{overflow-wrap:anywhere}:focus-visible{outline:3px solid #007679;outline-offset:3px}aside :focus-visible{outline-color:#ffba84}
+@media(max-width:770px){section{display:block}aside{margin-top:24px;padding:16px}}
+@media print{section{display:block}article,button,details{display:none}aside,b,.ok{color:black;background:white;padding:0}aside{border:0}#results>div{padding:6px 0}body{font-size:12pt}}
+</style>
+<header><strong>映前　／　送件技術檢查</strong><span>2027 嘉義市國際三分鐘影片大賽 · 非官方</span></header>
+<main><h1>交出無字幕版之前</h1>
+<p>供通過初審的團隊核對補件。所有檢查在本機進行。</p>
+<section><article>
+<h2>選擇待交版本</h2>
+<label>無字幕影片（本工具支援 MP4、MOV）<input id=movie type=file accept=".mp4,.mov"></label>
+<label>英文 SRT（UTF-8）<input id=srt type=file accept=".srt"></label>
+<label for=ranges>非攝影機影像的成片區間（秒）</label>
+<small>每行一段，例如 0-12.5。動畫、動態圖形與 AI 生成影像都要列入。重疊部分只算一次，沒有則填 0。</small>
+<textarea id=ranges rows=3 placeholder="0-12.5&#10;80-95"></textarea>
+<div class=row><button id=scan>開始檢查</button><button id=clear>清空本次</button></div>
+<details><summary>判讀範圍</summary><p>檢視容器的影像軌編碼標記及瀏覽器回報的時長、顯示尺寸。無法驗證整段可解碼、字幕是否燒錄、翻譯品質或權利歸屬。片長介於 239 與 240 秒之間會提示向主辦確認。字幕交疊列為提醒，不直接判定違規。</p></details>
+</article>
+<aside><h2>交接檢查表</h2><div id=results role=status>選檔後可分項檢查。報告不會包含台詞。</div>
+<h2 style="margin-top:18px">需由製片確認</h2>
+<label><input type=checkbox> 已全片確認無燒錄字幕</label>
+<label><input type=checkbox> 英文翻譯與同步已複核</label>
+<label><input type=checkbox> 已備妥主辦要求的著作權切結書</label>
+<label><input type=checkbox> 已核對原創性、第三方授權及資格</label>
+</aside></section>
+<div class=row style="margin-block:24px"><button id=print disabled>列印本次檢查表</button></div>
+</main><footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer>
+<script>
+const $=id=>document.getElementById(id)
+async function codec(file){
+ let budget=2048
+ async function read(at,n){if(at+n>file.size)throw Error();return new DataView(await file.slice(at,at+n).arrayBuffer())}
+ const tag=(v,i)=>String.fromCharCode(...[0,1,2,3].map(j=>v.getUint8(i+j)))
+ async function boxes(start,end){
+ const list=[]
+ while(start<end){
+ if(--budget<0||end-start<8)throw Error()
+ const v=await read(start,8)
+ let size=v.getUint32(0),header=8
+ if(size===1){size=Number((await read(start+8,8)).getBigUint64(0));header=16}
+ else if(!size)size=end-start
+ if(!Number.isSafeInteger(size)||size<header||size>end-start)throw Error()
+ list.push({type:tag(v,4),start:start+header,end:start+size})
+ start+=size
+ }
+ return list
+ }
+ const children=b=>boxes(b.start,b.end)
+ async function one(b,t){const xs=(await children(b)).filter(x=>x.type===t);if(xs.length!==1)throw Error();return xs[0]}
+ const moov=await one({start:0,end:file.size},'moov'),tracks=(await children(moov)).filter(b=>b.type==='trak')
+ const codes=[]
+ for(const tr of tracks){
+ const md=await one(tr,'mdia'),h=await one(md,'hdlr')
+ if(h.end-h.start<12)throw Error()
+ if(tag(await read(h.start,12),8)!=='vide')continue
+ const st=await one(await one(await one(md,'minf'),'stbl'),'stsd')
+ if(st.end-st.start<8)throw Error()
+ const entries=await boxes(st.start+8,st.end)
+ if(entries.length!==(await read(st.start,8)).getUint32(4)||!entries.length)throw Error()
+ codes.push(...entries.map(x=>x.type))
+ }
+ if(!codes.length)throw Error()
+ return codes
+}
+function duration(f){return new Promise((resolve,reject)=>{
+ const v=document.createElement('video'),url=URL.createObjectURL(f)
+ const done=()=>{clearTimeout(timer);v.onloadedmetadata=v.onerror=null;URL.revokeObjectURL(url);if(v.videoWidth&&Number.isFinite(v.duration)&&v.duration>0)resolve([v.duration,v.videoWidth,v.videoHeight]);else reject(Error())}
+ const timer=setTimeout(done,9000);v.onerror=v.onloadedmetadata=done;v.preload='metadata';v.src=url
+})}
+function merged(text,limit){
+ if(text.trim()==='0')return 0
+ const periods=text.trim().split(/\r?\n/).filter(s=>s.trim()).map(s=>{
+ const m=/^\s*(\d+(?:\.\d{1,3})?)\s*-\s*(\d+(?:\.\d{1,3})?)\s*$/.exec(s)
+ if(!m||!(+m[1]<+m[2])||+m[2]>limit)throw Error()
+ return [Math.round(+m[1]*1000),Math.round(+m[2]*1000)]
+ }).sort((a,b)=>a[0]-b[0])
+ if(!periods.length)throw Error()
+ let finish=0,n=0
+ for(const [a,b] of periods){n+=Math.max(0,b-Math.max(finish,a));finish=Math.max(finish,b)}
+ return n/1000
+}
+function subtitles(text,limit){
+ const blocks=text.trim().split(/\n[ \t]*\n+/),bad=[],over=[],past=[],clock=s=>s.split(/[:,]/).reduce((v,n,i)=>v*[1,60,60,1000][i]+Number(n),0)
+ let end=0
+ blocks.forEach((b,i)=>{
+ const r=b.split('\n'),t=/^(\d\d:[0-5]\d:[0-5]\d,\d{3})\s+-->\s+(\d\d:[0-5]\d:[0-5]\d,\d{3})$/.exec((r[1]||'').trim())
+ if(!/^\d+$/.test(r[0].trim())||!t||!r.slice(2).join('').trim()||clock(t[1])>=clock(t[2])){bad.push(i+1);return}
+ if(clock(t[1])<end)over.push(i+1)
+ end=Math.max(end,clock(t[2]))
+ if(clock(t[2])>Math.round(limit*1000))past.push(i+1)
+ })
+ return {bad,over,past,n:blocks.length}
+}
+let run=0
+function reset(){run++;$('print').disabled=true;$('scan').disabled=false;$('results').textContent='尚未檢查本次資料。';document.querySelectorAll('input[type=checkbox]').forEach(x=>x.checked=false)}
+for(const id of ['movie','srt','ranges'])$(id).oninput=reset
+$('scan').onclick=async()=>{
+ const id=++run,f=$('movie').files[0],s=$('srt').files[0],text=$('ranges').value
+ $('results').textContent='正在核對…';$('scan').disabled=true;$('print').disabled=true
+ const entries=[]
+ function row(name,msg,ok=false){const d=document.createElement('div'),b=document.createElement('b');b.textContent=(ok?'符合初檢 · ':'待確認 · ')+name;b.className=ok?'ok':'';d.append(b,document.createElement('br'),document.createTextNode(msg));entries.push(d)}
+ let limit=Infinity
+ if(f){
+ try{const [t,w,h]=await duration(f);limit=t;row('片長',f.name+'　'+t.toFixed(3)+' 秒，規格 180 至 239 秒',t>=180&&t<=239);row('顯示尺寸',w+' × '+h,w>=1920&&h>=1080)}
+ catch{row('影片','讀不到時長或尺寸，請以剪輯軟體核對。')}
+ try{const codes=await codec(f);row('影像軌標記',codes.join('、')+'，要求 H.264',codes.every(x=>['avc1','avc3'].includes(x)))}
+ catch{row('影像軌','無法判定編碼。')}
+ }else row('無字幕影片','尚未選檔。')
+ if(s)try{
+ if(s.size>2e6)throw Error()
+ const txt=new TextDecoder('utf-8',{fatal:true}).decode(await s.arrayBuffer()).replace(/\r\n?/g,'\n')
+ const {n,bad,over,past}=subtitles(txt,limit),describe=a=>a.length?'第 '+a.slice(0,8).join('、')+' 段':'未檢出'
+ row('字幕結構',s.name+' · '+n+' 段，格式或起訖異常 '+describe(bad),!bad.length)
+ row('時間軸',Number.isFinite(limit)?'超出片長 '+describe(past)+'，交疊或逆序 '+describe(over):'缺影片長度，無法核對片尾。',Number.isFinite(limit)&&!past.length&&!over.length&&!bad.length)
+ }catch{row('字幕','請提供 UTF-8、2 MB 以內的 SRT。')}
+ else row('英文 SRT','尚未選檔。')
+ try{const n=merged(text,limit);row('非攝影機影像',n+' 秒／上限 60 秒，依手動標記。',n<=60&&Number.isFinite(limit))}
+ catch{row('非攝影機影像','請檢查秒數格式、片尾、區間先後或空白。')}
+ if(run!==id)return
+ $('results').replaceChildren(...entries);$('scan').disabled=false;$('print').disabled=false
+}
+$('clear').onclick=()=>{for(const id of ['movie','srt','ranges'])$(id).value='';reset()}
+$('print').onclick=()=>window.print()
+</script></html>

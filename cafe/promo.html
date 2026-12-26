@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>店算｜促銷前先算一遍</title>
+<style>
+*{box-sizing:border-box}body{max-width:880px;margin:32px auto;padding:0 5%;background:#f7f4ea;color:#173e37;font:17px/1.75 system-ui}header{border-top:3px solid;padding-top:10px;letter-spacing:2px}h1{font:700 clamp(31px,5.3vw,54px)/1.35 system-ui;letter-spacing:-1px;margin:30px 0 15px}article{background:#143e35;color:white;border-radius:22px;padding:clamp(18px,4vw,36px);margin-top:22px}strong{font-size:clamp(30px,6vw,54px);display:block;color:#fada91}input{width:100%;accent-color:#c6e47c;cursor:pointer}button,a{background:#cde889;color:#143e35;font:inherit;border:0;padding:7px 16px;border-radius:24px;cursor:pointer;margin:12px 5px 0 0;display:inline-block;text-decoration:none}section{display:flex;gap:18px;flex-wrap:wrap}section div{min-width:175px;flex:1}b{display:block;font-size:23px}footer{border-top:1px solid #b6c7be;margin-top:26px;padding:15px 0;font-size:14px}small{display:block;color:#bdcec8;margin:10px 0}h2{margin-bottom:6px}p{margin:6px 0}
+</style>
+<header>店算　/　促銷試算體驗</header>
+<h1>套餐降價 21 元，<br>多賣兩成夠嗎？</h1>
+<p>原本 160 元賣出 1,000 組。每組成本 68 元，活動價 139 元，另花 3,000 元宣傳。拖動滑桿，試試看要多賣幾組。</p>
+<article>
+<label for="units">活動銷量　<span id="count"></span> 組</label>
+<input id="units" type="range" min="800" max="1800" step="1" value="1200">
+<section><div>原方案貢獻<b>NT$ 92,000</b></div><div>促銷後貢獻<b id="after"></b></div></section>
+<p aria-live="polite"><strong id="gap"></strong><span id="note"></span></p>
+<button id="more">多賣兩成</button><button id="even">試算追平點</button>
+<small>虛構範例，未計抽成。促銷後貢獻＝每組 71 元 × 銷量 − 3,000 元。未扣共同營運費用，並非淨利。</small>
+</article>
+<h2>想比較整個區域的門市？</h2>
+<p>多店版可從試算表貼入最多 500 店的售價、成本、抽成、銷量與分攤費用。按差額排序，找出需要檢討的門市，下載 CSV 留存。離線使用，資料留在自己的裝置。</p>
+
+<footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer>
+<script>
+function model(n){const after=n*71-3000;return {after,gap:after-92000,left:Math.max(0,Math.ceil(95000/71)-n)}}
+const el=k=>document.getElementById(k),fmt=n=>n.toLocaleString('en-US')
+function render(n){
+const {after,gap,left}=model(n)
+el('units').value=n
+el('count').textContent=fmt(n)
+el('after').textContent='NT$ '+fmt(after)
+el('gap').textContent=(gap<0?'少 ':'多 ')+'NT$ '+fmt(Math.abs(gap))
+el('gap').style.color=gap<0?'#fada91':'#cde889'
+el('note').textContent=left?'還要再賣 '+left+' 組才能追平。':'已達追平門檻，最低需要 1,339 組。'
+}
+el('units').oninput=e=>render(+e.target.value)
+el('more').onclick=()=>render(1200)
+el('even').onclick=()=>render(1339)
+render(1200)
+</script></html>

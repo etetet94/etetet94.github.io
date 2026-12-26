@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>映線｜投影字幕校時紀錄</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#11151e;color:#f1f0e9;font:16px/1.65 system-ui,sans-serif;max-width:1200px;padding:3%}header,footer,.row,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}header,footer{border-block:1px solid #69717e;padding:12px 0;font-size:15px}header b{letter-spacing:.1em;color:#ffcd84}h1{font:600 clamp(30px,4vw,48px) serif;letter-spacing:.02em;margin:24px 0 6px}h2{font-size:19px;margin:14px 0 8px}p{color:#d4d8df;margin:8px 0 14px}button,input,textarea,select{min-height:44px;font:inherit;border:1px solid #788599;color:inherit;background:#1c2330;border-radius:4px;max-width:100%;padding:8px}button,select,summary{cursor:pointer}button:hover{border-color:#ffcd84}button:disabled{opacity:.6;cursor:default}*:focus-visible{outline:3px solid #ffcd84;outline-offset:3px}#go{background:#ffcd84;color:#171c25;font-weight:bold}textarea{display:block;width:100%;white-space:pre;tab-size:3;font:16px/1.8 Consolas,monospace}input[type=number]{width:90px}input[type=file]{display:block;width:100%;font-size:14px}main{margin:15px 0}section{display:grid;grid-template-columns:minmax(0,40fr) minmax(0,56fr);gap:4%}aside{background:#1a2130;padding:22px;align-self:start}#kind{font-size:24px;color:#a1ead7;display:block}#plot{width:100%;display:block}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid #526070;padding:9px 0;text-align:right}th:first-child,td:first-child{text-align:left}#problem,.warn{color:#ffcb88}small{display:block;color:#cdd4dc;font-size:14px}footer{margin-top:24px;overflow-wrap:anywhere}a{color:#9fead6}nav{margin-block:14px}details{margin:16px 0}#tip{overflow-wrap:anywhere}label{display:block}#rows{max-height:340px;overflow:auto}
+@media(max-width:840px){section{display:block}body{padding:16px}aside{padding:14px}table{font-size:14px}}
+@media print{body,aside,p,small,#kind,header b,a,.warn{background:white;color:black}article,nav,button,details{display:none}section{display:block}#plot{background:#1a2130;print-color-adjust:exact}#rows{max-height:none}tr{break-inside:avoid}}
+</style>
+<header><b>映線　／　試映校時</b><span>遠東譯像 · 非官方工作流程提案</span></header>
+<main><h1>片頭對了，片尾還準嗎？</h1>
+<p>在片頭、中段與片尾挑選相同事件，對照字幕起點與銀幕上應出現的時刻。正值代表字幕應延後，負值代表應提前。</p>
+<section><article>
+<label>載入示例 <select id=scenario><option value=0>全片延後 0.8 秒</option><option value=1>24 → 25 fps 等比例縮時</option><option value=2>中段之後多了 3 秒</option></select></label>
+<h2>01　抽查點</h2>
+<label for=data>原字幕時間、銀幕目標時間（Tab 分隔）</label>
+<textarea id=data rows=6 spellcheck=false></textarea>
+<small>時間格式為 時:分:秒.毫秒。最少 3 組，建議 5 組以上，最多 100 組。</small>
+<details><summary>從 SRT 取得五個起點</summary><label>選 UTF-8 字幕檔（僅讀時間，不顯示台詞）<input id=file type=file accept=".srt"></label><small>取首尾及中間四分位的字幕起點，覆蓋目前輸入。請以試映觀察值填寫右欄。</small></details>
+<h2>02　判讀設定</h2>
+<label>容許誤差 <input type=number min=1 max=2000 value=80 id=tol> 毫秒</label>
+<nav aria-label="試算操作"><button id=go>計算偏移</button><button id=restore>重新載入示例</button></nav><p id=problem role=alert></p></article>
+<aside><small>抽查結果 · 毫秒</small><strong id=kind role=status></strong><p id=tip></p><svg id=plot viewBox="0 0 520 170" role=img aria-label="各抽查點的時間差折線，表格列出精確讀值"></svg>
+<div id=rows><table><thead><tr><th>點位</th><th>原時間</th><th>應調整</th><th>線性殘差</th></tr></thead><tbody></tbody></table></div>
+<nav aria-label="報告操作"><button id=save disabled>匯出校時表</button><button id=print disabled>列印</button></nav></aside></section>
+<details open><summary>判讀方法與限制</summary><p>先檢查各點是否落在容許值內，再用最小與最大差值的中點檢查固定平移。若仍超出，以首尾兩點建立直線，檢查中段偏差。誤差上限由操作者設定。線性趨勢無法單獨證明格率是原因，請對照拷貝版本、放映速度和剪接點。工具只讀時間，不修改字幕、不連接放映設備。</p></details></main>
+<footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer>
+<script>
+const $=id=>document.getElementById(id)
+function clock(s){
+ const m=/^(\d\d):([0-5]\d):([0-5]\d)[.,](\d{3})$/.exec(s)
+ if(!m)throw Error('請填寫完整時間，例如 00:01:02.500')
+ return ((+m[1]*60+Number(m[2]))*60+Number(m[3]))*1000+Number(m[4])
+}
+function stamp(t){return [Math.floor(t/3600000),Math.floor(t/60000)%60,Math.floor(t/1000)%60].map(n=>String(n).padStart(2,'0')).join(':')+'.'+String(t%1000).padStart(3,'0')}
+function assess(raw,tol){
+ if(!Number.isInteger(tol)||tol<1||tol>2000)throw Error('容許誤差請填 1 至 2000 的整數')
+ const pts=raw.split(/\r?\n/).filter(l=>l.trim()).map((line,i)=>{
+ try{
+ const parts=line.trim().split(/\s+/)
+ if(parts.length!==2)throw Error('請填寫兩個時間')
+ const [x,y]=parts.map(clock)
+ return {x,y,d:y-x}
+ }catch(e){throw Error('第 '+(i+1)+' 組：'+e.message)}
+ })
+ if(pts.length<3||pts.length>100)throw Error('請提供 3 至 100 組抽查點')
+ for(let i=1;i<pts.length;i++)if(pts[i].x<=pts[i-1].x||pts[i].y<=pts[i-1].y)throw Error('第 '+(i+1)+' 組時間重複或倒退，請先檢查對應關係。')
+ const a=pts[0],b=pts.at(-1),ratio=(b.y-a.y)/(b.x-a.x),d=pts.map(p=>p.d),mid=(Math.max(...d)+Math.min(...d))/2
+ for(const p of pts)p.r=p.y-(a.y+(p.x-a.x)*ratio)
+ const kind=pts.every(p=>Math.abs(p.d)<=tol)?0:pts.every(p=>Math.abs(p.d-mid)<=tol)?1:pts.every(p=>Math.abs(p.r)<=tol+1e-6)?2:3
+ return {pts,ratio,mid,kind}
+}
+let rows=[],token=0
+function clear(){
+ token++;rows=[];$('save').disabled=$('print').disabled=true;$('kind').textContent='待計算';$('problem').textContent=$('tip').textContent='';$('plot').replaceChildren();document.querySelector('tbody').replaceChildren()
+}
+const signed=x=>(Math.round(x)>0?'+':'')+Math.round(x)
+function go(){
+ clear()
+ try{
+ const tol=+$('tol').value,{pts,ratio,mid,kind}=assess($('data').value,tol)
+ rows=pts
+ $('kind').textContent=['抽查點在容許範圍內','可先試固定平移','偏移呈線性變化','請分段查找差異'][kind]
+ $('tip').textContent=['只代表已抽查位置，仍需確認其餘段落。','試將字幕'+(mid>0?'延後':'提前')+Math.abs(mid)+' 毫秒，再回看片頭、中段與片尾。','首尾間目標時長為原長的 '+(ratio*100).toFixed(4)+'%。請核實素材速度，避免只調片頭。','首尾對齊後，中間仍超出容許值。請先檢查高亮點前後是否加片、刪片或選錯事件。'][kind]
+ const low=Math.min(0,...pts.map(x=>x.d)),high=Math.max(0,...pts.map(x=>x.d)),y=n=>high===low?80:135-(n-low)/(high-low)*108
+ const coords=pts.map(p=>[20+(p.x-pts[0].x)/(pts.at(-1).x-pts[0].x)*478,y(p.d)])
+ $('plot').innerHTML='<path d="M 20 '+y(0)+' H 498" stroke="#91a0b3" stroke-dasharray="5 5"/><polyline points="'+coords.map(c=>c.join(',')).join(' ')+'" stroke="#95e8d0" fill="none" stroke-width="3"/>'+coords.map(([x,j],i)=>'<circle cx="'+x+'" cy="'+j+'" r="5" fill="'+(Math.abs(pts[i].r)>tol?'#ffb868':'#edf9fa')+'"/>').join('')+'<text x="16" y="163" fill="white">片頭</text><text x="467" y="163" fill="white">片尾</text>'
+ pts.forEach((p,i)=>{const tr=document.querySelector('tbody').insertRow();if(Math.abs(p.r)>tol)tr.className='warn';[i+1,stamp(p.x),signed(p.d),signed(p.r)].forEach(t=>tr.insertCell().textContent=t)})
+ $('save').disabled=$('print').disabled=false
+ }catch(e){$('problem').textContent=e.message}
+}
+function demo(){
+ const k=+$('scenario').value
+ $('data').value=[10000,60000,90000,120000,175000].map(t=>stamp(t)+'\t'+stamp(k===0?t+800:k===1?t*.96:t+(t>=90000?3000:0))).join('\n')
+ $('tol').value=80;go()
+}
+$('file').onchange=async()=>{
+ const f=$('file').files[0];if(!f)return
+ const id=++token
+ try{
+ if(f.size>2000000)throw Error()
+ const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())
+ const times=[...text.matchAll(/^(\d\d:\d\d:\d\d,\d{3})\s*-->\s*\d\d:\d\d:\d\d,\d{3}/gm)].map(m=>clock(m[1]))
+ if(times.length<5||times.some((x,i)=>i&&x<=times[i-1]))throw Error()
+ if(id!==token)return
+ clear();$('data').value=[0,1,2,3,4].map(i=>stamp(times[Math.round(i*(times.length-1)/4)])+'\t').join('\n')
+ $('problem').textContent='請輸入各點對應的銀幕時間。';$('data').focus()
+ }catch{if(id===token)$('problem').textContent='需 2 MB 以內、UTF-8 且至少五個依序遞增的 SRT 起點，原資料保留。'}
+ finally{$('file').value=''}
+}
+$('scenario').onchange=$('restore').onclick=demo;$('data').oninput=$('tol').oninput=clear;$('go').onclick=go;$('print').onclick=()=>window.print()
+$('save').onclick=()=>{
+ const lines=[['原時間','銀幕時間','偏移毫秒','首尾線性殘差毫秒','容許毫秒','判讀'],...rows.map(p=>[stamp(p.x),stamp(p.y),p.d,Math.round(p.r),+$('tol').value,$('kind').textContent])]
+ const url=URL.createObjectURL(new Blob(['\uFEFF'+lines.map(x=>x.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
+ const a=document.createElement('a');a.href=url;a.download='試映校時.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+demo()
+</script></html>

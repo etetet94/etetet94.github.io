@@ -1,0 +1,46 @@
+<!doctype html><html lang=zh-Hant><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>菓實日｜企業追加與分寄試算提案</title>
+<style>*{box-sizing:border-box}body{max-width:980px;margin:30px auto;padding:0 5%;background:#faf9f0;color:#234036;font:16px/1.75 system-ui}header{border-bottom:1px solid #809372;padding-bottom:12px;letter-spacing:.1em}aside{display:flex;align-items:center;justify-content:space-between}svg{width:34%}h1{font:700 clamp(28px,4vw,45px)/1.4 serif;margin:12px 0}input,textarea,select,button{font:inherit;padding:10px;color:inherit;border:1px solid #96a98c;border-radius:7px;background:white}input,select,textarea{display:block;width:100%;min-width:0}section,main{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{min-width:0}main{margin:22px 0;background:#20483b;border-radius:12px;padding:22px;color:#fff}b{display:block;color:#f8d287;font-size:clamp(19px,3vw,28px)}button{cursor:pointer;margin:10px 0}a{color:inherit}footer{font-size:14px;border-top:1px solid #809372;padding:20px 0}#note{font-weight:bold;color:#844117}@media(max-width:640px){aside{display:block}svg{width:55%;display:block;margin:auto}section{grid-template-columns:1fr}main{padding:12px}}@media print{button{display:none}main,b{color:black}svg{width:19%}body{margin:0;font-size:13px}}</style>
+<header>菓實日　／　企業採購　·　非官方試作</header>
+<aside><div><h1>再加十盒，要補多少？</h1>先重算整批折扣，再核對每一批分寄費用。</div>
+<svg viewBox="0 0 310 220" role="img" aria-label="原創山林與動物餅乾鐵盒插畫"><defs><path id="pine" d="M0 0l-17 30h8l-15 24h48L9 30h8Z" fill="#305a45"/></defs>
+<ellipse cx="157" cy="183" rx="137" ry="17" fill="#e5ddbf"/><g transform="rotate(-8 149 116)"><rect x="47" y="42" width="205" height="141" rx="24" fill="#98491f"/><rect x="47" y="29" width="205" height="141" rx="24" fill="#d98749"/><rect x="54" y="36" width="191" height="127" rx="19" fill="#f8e5b1"/><circle cx="175" cy="73" r="24" fill="#df8149"/><path d="M62 138L118 67L156 111L188 89L237 142Z" fill="#789069"/><use href="#pine" x="90" y="89"/><use href="#pine" x="123" y="87"/><use href="#pine" x="203" y="90"/></g>
+<g transform="translate(223 151) rotate(12)"><path d="M-45 0L-42-48L-14-30Q0-34 14-30L42-48L45 0Q39 40 0 40Q-39 40-45 0" fill="#ca8742" stroke="#945726" stroke-width="5"/><g fill="#51331a"><circle cx="-20" cy="-4" r="5"/><circle cx="20" cy="-4" r="5"/><path d="M-7 9H7L0 16Z"/><path d="M-16-27L-10-17M0-29V-17M16-27L10-17" stroke="#51331a" stroke-width="5"/></g></g></svg></aside>
+<form onsubmit="return false"><section>
+<label>直接採購品項<select><option>石虎鐵盒餅乾</option><option>穿山甲造型鐵盒餅乾</option><option>山椒魚造型鐵盒餅乾</option><option>動物森林鐵盒餅乾</option><option>長鬃山羊系列禮盒</option></select></label>
+<label>單盒原價（示例，請改為實際原價）<input type=number min=1 max=99999 value=500 required></label>
+<label>原訂盒數（限 30 盒以上）<input type=number min=30 max=99999 value=95 required></label>
+<label>追加盒數<input type=number min=0 max=99999 value=10 required></label>
+<label>預計出貨日（可留白）<input type=date></label>
+<label>額外分寄盒數（每批用逗號隔開）<input value="2,5,10" placeholder="全部同批同址請留白"></label></section></form>
+<p>首批單一地址免運。其餘每次寄送填一個數字，不必輸入姓名或地址。</p>
+<main aria-live=polite></main><p id="note"></p>
+<label>詢價摘要<textarea rows=6 readonly></textarea></label><button id="copy">複製詢價摘要</button> <button onclick="window.print()">列印</button> <span role=status></span>
+<footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer>
+<script>
+function quote(p,n,k,raw,date){
+const rate=q=>q>=200?82:q>=160?85:q>=100?88:q>=60?90:92
+const q=n+k,arr=raw.trim()?raw.split(/[,，]/).map(x=>x.trim()):[]
+if(arr.some(x=>!/^\d{1,6}$/.test(x)||+x===0))throw Error('每批請填正整數，用逗號分隔。')
+const first=q-arr.reduce((a,b)=>a+Number(b),0)
+if(first<1)throw Error('分寄盒數過多，首批免運地址至少要留一盒。')
+const fees=arr.map(x=>x<=2?150:x<=8?200:x<=12?300:null)
+const old=Math.round(p*n*rate(n)/100),now=Math.round(p*q*rate(q)/100)
+return {q,first,old,now,before:rate(n),after:rate(q),fees,shipping:fees.includes(null)?null:fees.reduce((a,b)=>a+b,0),limit:date?new Date(Date.parse(date)-14*86400000).toISOString().slice(0,10):''}
+}
+const $=s=>document.querySelector(s),money=x=>'NT$'+x.toLocaleString('zh-TW')
+function render(){
+$('main').replaceChildren();$('textarea').value=$('#note').textContent=$('span').textContent='';$('#copy').disabled=true
+try{
+if(!$('form').checkValidity())throw Error('請確認原價、盒數和日期是否正確。')
+const [p,n,k,date,batches]=Array.from(document.querySelectorAll('input'),x=>x.value)
+const a=quote(+p,+n,+k,batches,date),diff=a.now-a.old
+const rows=[['原訂商品額 · '+a.before+'%',money(a.old)],['調整後商品額 · '+a.after+'%',money(a.now)],['商品差額（不含運費）',(diff<0?'減少 ':'增加 ')+money(Math.abs(diff))],['調整後含運估計',a.shipping===null?'需另報價':money(a.now+a.shipping)]]
+$('main').innerHTML=rows.map(([title,value])=>'<div>'+title+'<b>'+value+'</b></div>').join('')
+$('#note').textContent='首批 '+a.first+' 盒免運。'+a.fees.map((x,i)=>'分寄 '+(i+1)+'：'+(x===null?'另詢':money(x))+'。').join('')+(a.limit?' 追加確認日最晚為 '+a.limit+'。':'')+(+n===30?' 原訂 30 盒的折扣請先向店家確認。':'')
+$('textarea').value='您好，想核對企業直購的'+$('select').value+'，原訂 '+n+' 盒，追加 '+k+' 盒，共 '+a.q+' 盒。首批 '+a.first+' 盒，'+(batches.trim()?'分寄各批盒數為 '+batches+'。':'不另分寄。')+(date?'預計 '+date+' 出貨。':'')+'請協助確認整批折扣、分寄費、已付款抵扣後的差額與交期，謝謝您！'
+$('#copy').disabled=false
+}catch(e){$('#note').textContent=e.message}
+}
+$('form').oninput=render;render()
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('textarea').value);$('span').textContent='已複製，尚未送出'}catch{$('textarea').select();$('span').textContent='請手動複製'}}
+</script></html>

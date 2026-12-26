@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>店算｜咖啡與切片蛋糕</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; frame-src 'self' about:; form-action 'none'"><style>body{background:#faf5eb;color:#163e32;font:17px/1.65 system-ui;margin:6% auto;padding:0 5%;max-width:840px}header{letter-spacing:3px;border-bottom:1px solid;padding-bottom:14px}section,article{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px}input,button{font:inherit;padding:10px;border:1px solid #aba99d;border-radius:6px}input{display:block;width:100%;box-sizing:border-box;background:#fffdf8}article{background:#143e32;color:white;padding:24px;margin:30px 0;border-radius:14px}b{display:block;font-size:28px;color:#ffe3a9}button{cursor:pointer;background:transparent;color:inherit}@media print{button{display:none}article,b{color:black}}
+html{overflow-wrap:anywhere} input,textarea,select{max-width:100%;min-width:0} @media(max-width:620px){body{padding:16px!important}input,select,button{font-size:16px!important}header{max-width:100%} h1{font-size:27px!important} main{min-width:0}}
+</style>
+<style>
+body{background:#fffaf4;color:#391c1a;margin:32px auto;max-width:960px}header{font-size:13px;color:#9e2524}article{background:#411e1a}tbody tr:nth-child(2){background:#ffe1cd}aside{background:#b32029;color:#fff8ed;border-radius:18px;margin-top:22px;display:flex;align-items:center;padding:2% 5%;overflow:hidden}aside div{flex:1}svg{width:44%}h1{font-size:clamp(27px,4vw,48px);line-height:1.28;margin:12px 0}aside small{letter-spacing:3px}label{font-size:15px}input{font-size:18px;border-color:#ddcbbd}#note{font-weight:bold;color:#992123}progress{width:100%;accent-color:#b32029}a{color:inherit} @media(max-width:620px){aside{display:block;padding:22px}svg{width:85%;display:block;margin:auto}section{grid-template-columns:1fr 1fr}input{min-width:0}label{min-width:0}}@media print{aside,article,b{background:white;color:black}svg{width:27%}body{font-size:13px;margin:0}input{padding:2px}article{margin:6px 0;padding:4px}}
+</style>
+<header>店算　／　匿名提案　 •　非官方試作</header>
+<aside><div><small>COFFEE × CAKE　 /　01</small><h1>大杯咖啡搭切片<br>多賣幾組才划算？</h1>先算整檔活動，再看每天要多備幾片。</div>
+<svg viewBox="0 0 380 268" role="img" aria-label="咖啡外帶杯和莓果蛋糕插畫">
+<defs><linearGradient id="paper"><stop stop-color="#ffe3bc"/><stop offset=".45" stop-color="#fffdf3"/><stop offset="1" stop-color="#e4b489"/></linearGradient></defs>
+<circle cx="199" cy="132" r="118" fill="#db3941"/><ellipse cx="195" cy="234" rx="171" ry="19" fill="#81181b"/>
+<g transform="rotate(-9 126 140)"><path d="M47 54H192L173 218Q119 239 66 218Z" fill="url(#paper)"/><path d="M53 106Q116 121 186 106L178 174Q118 192 61 174Z" fill="#5b2922"/><ellipse cx="120" cy="145" rx="13" ry="20" transform="rotate(35 120 145)" fill="#edbe83"/><path d="M131 130Q110 132 122 147T108 160" fill="none" stroke="#5b2922" stroke-width="3"/>
+<path d="M40 58L44 41H50L56 27H182L188 41H195L199 58Q119 75 40 58" fill="#351c1c"/><ellipse cx="119" cy="28" rx="63" ry="10" fill="#643b31"/></g>
+<path d="M147 186L288 119L348 150V222L147 235Z" fill="#e69747"/><path d="M147 198L348 185V203L147 216Z" fill="#fff2d5"/><path d="M147 186L279 112Q340 117 348 150L147 192Z" fill="#fff8eb"/><path d="M147 184L348 150V170L147 199Z" fill="#f8d3ab"/><path d="M245 138Q230 96 268 102Q296 100 266 141Z" fill="#aa1425"/><path d="M255 104Q225 95 236 84Q252 85 255 104Q261 83 278 89Q274 103 255 104" fill="#426445"/><g fill="#ffe5a6"><circle cx="251" cy="115" r="2"/><circle cx="261" cy="127" r="2"/><circle cx="268" cy="112" r="2"/><path d="M326 32l5 15 15 5-15 4-5 16-5-16-15-4 15-5z"/></g></svg></aside>
+
+<p>內建虛構範例。以同一期間、相同商品組合比較。金額請統一稅務口徑。</p>
+<section id="fields"></section><p><label>活動天數<input id="days" type="number" min="1" max="365" required value="7"></label></p><article id="results" aria-live="polite"></article><p id="note"></p>
+<div id="prep" aria-live="polite"></div><h2>三種價格比較</h2><p>以目前促銷價上下各調整 5 元，其他條件與預估銷量相同。實際銷量可能隨價格改變。</p>
+<style>table{width:100%;border-collapse:collapse;margin-bottom:24px;font-size:clamp(12px,2vw,16px)}td,th{text-align:right;border-bottom:1px solid #bbb;padding:10px 3px}tbody tr:nth-child(2){background:#e2ebda}</style>
+<table><thead><tr><th>售價</th><th>每組貢獻</th><th>追平組數</th><th>貢獻差額</th></tr></thead><tbody id="compare"></tbody></table>
+<button onclick="window.print()">列印或存成 PDF</button> <button onclick="location.reload()">還原範例</button>
+<p><small>每組貢獻＝售價 ×（1 − 抽成率）− 每組變動成本。活動差額另扣本次固定支出。未計共同租金、人事、其他商品銷量變化等，結果不代表淨利。資料僅在本頁運算。</small></p>
+<script>
+function calculate([p,s,c,r,n,m,f]){
+const a=Math.round(p*(100-r)-100*c),b=Math.round(s*(100-r)-100*c)
+return [a/100,b/100,b>0?Math.ceil((a*n+100*f)/b):null,(b*m-a*n-100*f)/100]
+}
+const labels=['原價合計','套餐促銷價','每組變動成本（含包材）','兩方案抽成率（%）','原本組數','預估活動組數','活動固定支出']
+const fields=document.querySelector('section')
+fields.innerHTML=labels.map((l,i)=>'<label>'+l+'<input type="number" required min="0" max="'+(i===3?100:1000000)+'" step="'+([4,5].includes(i)?1:0.01)+'" value="'+[160,139,68,0,1000,1200,3000][i]+'"></label>').join('')
+function update(){
+const inputs=[...fields.querySelectorAll('input')],out=document.querySelector('article'),note=document.querySelector('#note')
+const days=document.querySelector('#days'),prep=document.querySelector('#prep');prep.innerHTML='';note.textContent='';document.querySelector('#compare').innerHTML=''
+if(!days.checkValidity()||inputs.some(x=>!x.checkValidity())){out.textContent='天數限 1 至 365 的整數，請檢查數值，組數需為整數，抽成率限 0 至 100%。';return}
+const v=inputs.map(x=>x.valueAsNumber),[a,b,t,d]=calculate(v)
+document.querySelector('#compare').innerHTML=[-5,0,5].map(delta=>{
+const z=v.slice();z[1]=Math.round((z[1]+delta)*100)/100
+if(z[1]<0)return '<tr><td colspan="4">低價方案低於零，略過</td></tr>'
+const [,unit,count,diff]=calculate(z)
+return '<tr>'+[z[1],unit,count===null?'不適用':Math.max(0,count),diff].map(x=>'<td>'+x.toLocaleString('zh-TW')+'</td>').join('')+'</tr>'
+}).join('')
+if(t>0){const daysCount=days.valueAsNumber;prep.innerHTML='<progress aria-label="預估銷量相對追平門檻" max="'+t+'" value="'+Math.min(v[5],t)+'"></progress><p>以 '+daysCount+' 天平均分配，追平需每天約 '+Math.ceil(t/daysCount)+' 組。相較原銷量，每天多備約 '+Math.ceil(Math.max(0,t-v[4])/daysCount)+' 片蛋糕及同量咖啡。未計耗損。</p>'}
+out.innerHTML=['原價每組貢獻','促銷每組貢獻','活動貢獻差額'].map((l,i)=>'<div>'+l+'<b>'+[a,b,d][i].toLocaleString('zh-TW')+'</b></div>').join('')
+note.textContent=t===null?'促銷每組貢獻為零或負值，增加銷量無法改善結果。':'要維持原有總貢獻，活動至少需售出 '+Math.max(0,t)+' 組。'+(t>v[5]?'預估還差 '+(t-v[5])+' 組。':'預估已達門檻。')
+}
+document.querySelector('#days').oninput=fields.oninput=update;update()
+
+window.addEventListener("message",e=>{let d=e.data;if(e.source!==parent||e.origin!==location.origin||d?.name!=="ET-preview"||d.id!=="shop")return;const [price,qty]=d.state;if(price>=100&&price<=160&&qty>=100&&qty<=4000){const el=fields.querySelectorAll('input');el[1].value=price;el[5].value=qty;update()}})
+</script></html>

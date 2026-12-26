@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>社群排位場　／　編隊練習</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112c32;--paper:#f5f4ed;--a:#153d9c;--b:#bc3a20;--lime:#e0fa76}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px "Microsoft JhengHei","PingFang TC",sans-serif}
+button,select{font:inherit;cursor:pointer;background:none;border:0;color:inherit;padding:0;touch-action:manipulation}
+button:focus-visible,select:focus-visible{outline:3px solid #ffa719;outline-offset:3px}
+button:disabled{cursor:default;opacity:.5}
+main{margin:auto;width:min(94%,1480px)}
+header,.actions,.brand,.summary,.teams,.team,.row,footer,.hint,.stats{display:flex;align-items:center}
+header,footer,.row,.teams,.stats,.summary,.hint{justify-content:space-between;gap:15px}
+header{padding:23px 0;border-bottom:2px solid var(--ink)}
+.brand{gap:14px}
+svg{width:49px;stroke-width:2;stroke:currentColor;fill:none}
+h1{margin:0;font:bold italic clamp(22px,2.4vw,35px)/1 Arial;letter-spacing:-.04em}
+.brand small{display:block;font-size:12px;font-weight:600;letter-spacing:.2em;margin-top:6px}
+.actions{gap:12px}
+.actions button,.actions select,#add,#out{font-size:14px;font-weight:700;border:1px solid #8b9998;padding:12px 18px;border-radius:6px}
+.actions select{padding-right:8px}
+#sort,#add{background:var(--ink);color:white;border-color:var(--ink)}
+.actions button:enabled:hover,#add:hover,#out:enabled:hover{background:#356558;color:white}
+.summary{padding:20px 0}
+.summary h2{font-size:clamp(22px,2.5vw,38px);letter-spacing:.05em;margin:0}
+.stats{gap:25px;font-size:14px;color:#475e61}
+.stats strong{font:600 27px Arial;color:var(--ink);margin-right:6px}
+.layout{display:grid;grid-template-columns:1fr minmax(235px,25%);gap:24px}
+section{min-width:0;align-self:start}
+.teams{margin-bottom:12px}
+.team{color:var(--a);gap:10px}
+.team:last-child{flex-direction:row-reverse;color:var(--b)}
+.team span{display:inline-grid;place-items:center;font:bold italic 21px Arial;border-radius:4px;background:var(--a);color:white;width:33px;height:33px}
+.team:last-child span{background:var(--b)}
+.team b{font-size:17px}
+.team small{font-size:14px}
+.arena{position:relative;isolation:isolate;border-radius:9px;background:#147068;padding:clamp(24px,3.5vw,54px) clamp(21px,2.9vw,44px)}
+.arena:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 35% 44%,#51ae9733,transparent)}
+#court{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;position:relative;border:3px solid white;background:linear-gradient(100deg,#38a388,#24927a);min-height:clamp(320px,46svh,560px);padding:10px 0}
+#court:before{content:"";position:absolute;inset:0 33.333%;border-inline:2px solid #f0fffec2;background:#1a785e38}
+.net{width:11px;position:absolute;top:3.6%;bottom:3.6%;left:calc(50% - 5.5px);background:repeating-linear-gradient(#192f3b 0 1px,#90bfb4 1px 5px);border-inline:3px solid #fff;box-shadow:6px 3px 0 #173e4136}
+.net:before,.net:after{position:absolute;width:16px;height:16px;border-radius:50%;background:#f5faee;content:"";left:50%;transform:translateX(-50%);border:3px solid #31454f}
+.net:before{top:-3px}.net:after{bottom:-3px}
+.player{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:bold;border-radius:7px;min-height:80px}
+#court .player{color:white;text-shadow:0 1px 4px #09332e}
+.shirt{width:clamp(50px,5.2vw,82px);height:clamp(48px,5vw,75px);filter:drop-shadow(2px 6px 3px #17302f50);transition:transform .2s}
+.shirt b{display:grid;align-items:center;justify-content:center;position:relative;width:100%;height:100%;background:linear-gradient(92deg,#204185 10%,#2558cf 46%,#10378e 90%);clip-path:polygon(32% 2%,39% 9%,50% 12%,61% 9%,68% 2%,86% 11%,100% 36%,84% 47%,77% 37%,77% 100%,23% 100%,23% 37%,16% 47%,0 36%,14% 11%);font:bold 22px Arial;color:#fff;text-shadow:none}
+.shirt b:after{content:"";position:absolute;inset:0;background:linear-gradient(109deg,transparent 20%,#ffffff98 21% 23%,transparent 24%),linear-gradient(-109deg,transparent 20%,#ffffff98 21% 23%,transparent 24%),linear-gradient(transparent 90%,#ffffff69 91% 94%,transparent 95%)}
+.b .shirt b{background:linear-gradient(92deg,#bd3b1e,#ec6032 44%,#b93421)}
+.player:hover .shirt{transform:translateY(-4px)}
+.player[aria-pressed=true]{background:#eaffab30;outline:2px dashed var(--lime);outline-offset:-4px}
+.player[aria-pressed=true] .shirt{transform:translateY(-3px);filter:drop-shadow(0 0 5px #d8f569)}
+.hint{padding:15px 0;font-weight:600;line-height:1.6}
+#out{white-space:nowrap;padding:8px 13px}
+aside{background:#e6e9df;border-radius:8px;padding:20px;min-width:0}
+.row h3{font-size:20px;margin:0}
+#add{padding:9px 14px}
+#bench{margin:14px 0;max-height:445px;overflow:auto}
+#bench .player{width:100%;display:flex;flex-direction:row;justify-content:flex-start;gap:14px;min-height:74px;text-align:left;border-bottom:1px solid #bec9bc;font-size:15px;padding-inline:5px}
+#bench .player[aria-pressed=true]{outline-color:#335c4a;background:#dfefb5}
+#bench .shirt{width:44px;height:42px;filter:none}
+#bench .shirt b{font-size:15px;background:#466365}
+#bench .player small{margin-left:auto;font:700 15px Arial}
+.help{font-size:13px;line-height:1.7;color:#4d605e}
+footer{border-top:1px solid #b1bbb0;padding:15px 0;color:#495e61;font-size:13px}
+@media(max-width:820px){
+ header{flex-wrap:wrap;padding:15px 0;gap:16px}.actions{width:100%;justify-content:space-between;gap:6px}
+ .actions button,.actions select{font-size:13px;padding:10px 12px}
+ .layout{grid-template-columns:1fr;gap:12px}
+ .brand small{font-size:11px}svg{width:39px}
+ .summary{padding:15px 0;gap:8px}
+ .summary h2{font-size:20px}.stats{gap:9px;font-size:12px}.stats strong{font-size:18px;margin-right:3px}
+ .team{gap:6px}.team span{width:24px;height:24px;font-size:16px}.team b{font-size:14px}.team small{font-size:11px}
+ .arena{padding:25px 15px}
+ #court{min-height:295px}
+ .shirt{width:46px;height:46px}.shirt b{font-size:16px}
+ .player{min-height:73px;font-size:12px;gap:5px}
+ .net{width:8px;left:calc(50% - 4px);border-inline-width:2px}
+ .net:before,.net:after{width:12px;height:12px;border-width:2px}
+ .hint{padding:10px 0 0;font-size:13px}
+ #out{padding:6px 10px;font-size:12px}
+ aside{padding:14px}
+ #bench{display:flex;gap:5px;overflow-x:auto;margin:6px 0}
+ #bench .player{width:72px;min-width:70px;flex-direction:column;gap:4px;padding:8px 0;font-size:11px;border:none}
+ #bench .player small{margin:auto;font-size:12px}
+ #bench .shirt{width:42px;height:40px}
+ .help{margin:4px 0}
+ footer{margin-top:12px;display:block;font-size:12px;line-height:2}footer span{display:block}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20"/><path d="M22 22Q14 11 25 2M16 4Q6 16 17 29M22 22Q37 22 38 10M41 17Q35 31 16 29M22 22Q17 35 4 30M11 38Q24 39 30 27"/></svg><div><h1>JUST VOLLEYBALL</h1><small>社群排位場</small></div></div>
+<div class="actions"><select id="mode" aria-label="賽制"><option value="6">6 對 6</option><option value="4">4 對 4</option><option value="3">3 對 3</option></select><button id="reset">重設名單</button><button id="sort">自動平衡分隊</button></div>
+</header>
+<div class="summary"><h2>先發名單</h2><div class="stats"><span><strong id="total"></strong>報到</span><span><strong id="active"></strong>先發</span><span><strong id="wait"></strong>候補</span></div></div>
+<div class="layout">
+<section>
+ <div class="teams"><div class="team"><span>A</span><b>藍隊</b><small id="avgA"></small></div><div class="team"><span>B</span><b>橘隊</b><small id="avgB"></small></div></div>
+ <div class="arena"><div id="court" aria-label="點選兩件球衣交換站位"></div><div class="net"></div></div>
+ <div class="hint"><span id="msg" role="status"></span><button id="out" disabled>取消選取</button></div>
+</section>
+<aside>
+ <div class="row"><h3>場邊候補</h3><button id="add">＋ 報到</button></div>
+ <div id="bench"></div>
+ <p class="help">選一件球衣，再點另一件交換位置。先發與候補也能互換。自動分隊會依先發積分，盡量縮小兩隊差距。</p>
+</aside>
+</div>
+<footer><span>公開互動重現　／　編隊與候補練習</span><span>球衣號碼和排位積分均為示例，重新整理可還原。</span></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const original=[1812,1528,1660,1350,1591,1604,1375,1780,1288,1585,1470,1490,1542,1668,1279,1578]
+let roster,selected=0,n=6,seq
+const sum=arr=>arr.reduce((s,p)=>s+p.score,0)
+function choose(id){
+ if(id===selected){selected=0;paint();return}
+ if(!selected){selected=id;paint('已選 '+id+' 號，請選另一件球衣交換。')}
+ else {
+  const i=roster.findIndex(p=>p.id===selected),j=roster.findIndex(p=>p.id===id)
+  const note=selected+' 號與 '+id+' 號已交換。'
+  ;[roster[i],roster[j]]=[roster[j],roster[i]]
+  selected=0;paint(note)
+ }
+ document.querySelector('[data-id="'+id+'"]').focus({preventScroll:true})
+}
+function paint(message='點選兩件球衣，交換站位或替補。'){
+ const court=$('#court'),bench=$('#bench')
+ court.replaceChildren();bench.replaceChildren()
+ $('#total').textContent=roster.length
+ $('#active').textContent=n*2
+ $('#wait').textContent=roster.length-2*n
+ $('#out').disabled=!selected
+ $('#msg').textContent=message
+ $('#avgA').textContent='平均 '+Math.round(sum(roster.slice(0,n))/n)
+ $('#avgB').textContent='平均 '+Math.round(sum(roster.slice(n,n*2))/n)
+ for(const [i,p] of roster.entries()){
+  const b=document.createElement('button')
+  b.dataset.id=p.id
+  const side=i<n?'藍隊':i<2*n?'橘隊':'候補'
+  b.className='player'+(side==='橘隊'?' b':'')
+  b.setAttribute('aria-label',side+' '+p.id+' 號，積分 '+p.score)
+  b.setAttribute('aria-pressed',p.id===selected)
+  b.innerHTML='<span class="shirt"><b>'+String(p.id).padStart(2,'0')+'</b></span>'
+  if(i<n*2){
+   const j=i%n
+   b.style.gridColumn=(i<n?1:3)+(n===3?0:j%2)+(n===3?' / span 2':'')
+   b.style.gridRow=1+(n===3?j:Math.floor(j/2))
+   b.innerHTML+='<span>'+p.score+'</span>'
+   court.append(b)
+  }else{
+   b.innerHTML+='<span>候補 '+(i-n*2+1)+'</span><small>'+p.score+'</small>'
+   bench.append(b)
+  }
+  b.onclick=()=>choose(p.id)
+ }
+}
+function start(){
+ roster=original.map((score,i)=>({id:i+1,score}));selected=0;seq=roster.length
+ n=6;$('#mode').value='6';$('#add').disabled=false;paint()
+}
+$('#sort').onclick=()=>{
+ const active=roster.slice(0,n*2),bench=roster.slice(2*n),total=sum(active)
+ let delta=Infinity,chosen=[]
+ // At most 462 distinct teams after excluding mirror assignments.
+ function allocate(taken,j){
+  if(taken.length===n){
+   const gap=Math.abs(total-2*sum(taken))
+   if(gap<delta){delta=gap;chosen=taken}
+   return
+  }
+  for(let i=j;i<=active.length-n+taken.length;i++)allocate([...taken,active[i]],i+1)
+ }
+ allocate([active[0]],1)
+ roster=[...chosen,...active.filter(p=>!chosen.includes(p)),...bench]
+ selected=0;paint('分隊完成，兩隊總積分相差 '+delta+' 分。')
+}
+$('#add').onclick=()=>{
+ if(seq>=24)return
+ const p={id:++seq,score:1300+seq*97%529}
+ roster.push(p);selected=0
+ $('#add').disabled=seq===24
+ paint(seq===24?'已報到 24 人，名單已滿。':p.id+' 號報到，排入候補第 '+(seq-2*n)+' 位。')
+ $('#bench').scrollLeft=$('#bench').scrollWidth
+ $('#bench').scrollTop=$('#bench').scrollHeight
+}
+$('#mode').onchange=e=>{n=Number(e.target.value);selected=0;paint('改為 '+n+' 對 '+n+'，依名單順序安排先發。')}
+$('#out').onclick=()=>{selected=0;paint()}
+$('#reset').onclick=start
+start()
+</script>
+</body>
+</html>

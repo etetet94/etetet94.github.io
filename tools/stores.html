@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>店算｜多店促銷比較</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; frame-src 'self' about:; form-action 'none'"><style>
+*{box-sizing:border-box}body{background:#f8f5ec;color:#253d37;margin:4vw auto;max-width:1050px;padding:0 4%;font:16px/1.65 system-ui}h1{font-size:clamp(28px,5vw,48px);margin:8px 0}header{border-top:5px solid;padding-top:18px;letter-spacing:2px}section{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}article{flex:1;min-width:185px;padding:20px;border-radius:18px;background:#204238;color:white}b{display:block;font-size:26px;color:#e5edab}textarea{width:100%;padding:15px;white-space:pre;overflow:auto;border:1px solid #bdc6bb;border-radius:12px;font:15px/1.8 monospace}button{font:inherit;color:white;background:#204238;border:0;border-radius:24px;padding:9px 20px;cursor:pointer;margin:6px 4px 6px 0}button:disabled{opacity:.45}div{overflow:auto}table{width:100%;min-width:650px;border-collapse:collapse}td,th{text-align:right;border-bottom:1px solid #cdd4cc;padding:12px}td:first-child,th:first-child{text-align:left}.loss,output{color:#ac3d21}footer{margin:26px 0;font-size:14px}small{display:block;margin:8px 0}
+
+html{overflow-wrap:anywhere} input,textarea,select{max-width:100%;min-width:0} @media(max-width:620px){body{padding:16px!important}input,select,button{font-size:16px!important}header{max-width:100%} h1{font-size:27px!important} main{min-width:0}}
+</style><header>店算　/　ET　　多店促銷比較</header>
+<h1>哪些店多賣了，貢獻卻下降？</h1>
+<p>以下是虛構示例。可從試算表複製八欄，含標題貼入下方。抽成率填百分數，兩方案相同。固定費用按店分攤，避免重複計入。</p>
+<textarea rows="5" aria-label="門市資料" spellcheck="false" id="data">店名,原價,促銷價,成本,抽成率,原銷量,活動銷量,固定費
+松林,160,139,68,0,1000,1200,3000
+溪畔,160,139,68,0,800,1300,2000
+海岸,160,139,68,10,600,830,1500</textarea>
+<button id="download">下載比較表 CSV</button><button id="reset">還原範例</button> <output id="msg"></output>
+<section id="cards"></section><div><table><thead><tr><th>門市</th><th>原貢獻</th><th>活動後貢獻</th><th>差額</th><th>追平總組數</th><th>還差幾組</th></tr></thead><tbody id="results"></tbody></table></div>
+<footer>ET.工作坊　／　示範資料，僅供本機試用。關閉前請自行保留結果。</footer>
+<script>
+function compare(text){
+const lines=text.trim().split(/\r?\n/),sep=lines[0].includes('\t')?'\t':','
+if(lines.shift().split(sep).map(s=>s.trim()).join(',')!=='店名,原價,促銷價,成本,抽成率,原銷量,活動銷量,固定費'||!lines.length||lines.length>500)throw Error('請保留範例欄名與順序，並填入 1 至 500 家店。')
+const seen=new Set()
+return lines.map((line,i)=>{
+const [name,...nums]=line.split(sep).map(x=>x.trim()),bad=()=>{throw Error('第 '+(i+2)+' 列有誤，請檢查店名、重複門市、欄數或數值。')}
+if(!/^[\p{L}\p{N}][\p{L}\p{N} ()（）_-]{0,39}$/u.test(name)||seen.has(name)||nums.length!==7||nums.some(x=>!/^\d+(\.\d{1,2})?$/.test(x)||+x>100000))bad()
+seen.add(name)
+const [p,s,c,r,n,m,f]=nums.map(Number)
+if(r>100||!Number.isInteger(n)||!Number.isInteger(m))bad()
+const cents=x=>Math.round(x*100),margin=x=>Math.round(cents(x)*(10000-cents(r))/10000)-cents(c)
+const old=margin(p)*n,b=margin(s),after=b*m-cents(f),target=old+cents(f)
+const need=b>0?Math.max(0,Math.ceil(target/b)):null
+return [name,old,after,after-old,need,after>=old?0:need===null?null:need-m]
+}).sort((a,b)=>a[3]-b[3])
+}
+const el=id=>document.getElementById(id),fmt=x=>(x/100).toLocaleString('zh-TW',{maximumFractionDigits:2})
+const original=el('data').value
+let csv=''
+function run(){
+el('results').replaceChildren();el('cards').replaceChildren();el('msg').textContent='';el('download').disabled=true;csv=''
+try{
+const rows=compare(el('data').value)
+const sum=k=>rows.reduce((a,x)=>a+x[k],0)
+for(const [label,value] of [['整體貢獻差額',fmt(sum(3))],['貢獻下降門市',rows.filter(x=>x[3]<0).length+' / '+rows.length],['下降門市合計差額',fmt(rows.reduce((s,x)=>s+Math.min(0,x[3]),0))]]){
+let a=document.createElement('article'),b=document.createElement('b');a.textContent=label;b.textContent=value;a.append(b);el('cards').append(a)}
+csv='門市,原貢獻,活動後貢獻,差額,追平總組數,還差幾組\r\n'
+for(const row of rows){
+let tr=el('results').insertRow()
+if(row[3]<0)tr.className='loss'
+csv+=row.map((x,i)=>{const v=x===null?'單位貢獻非正':x;tr.insertCell().textContent=i>=1&&i<=3?fmt(x):v;return i>=1&&i<=3?x/100:v}).join(',')+'\r\n'
+}
+el('download').disabled=false
+}catch(e){el('msg').textContent=e.message}}
+el('data').oninput=run
+el('reset').onclick=()=>{if(confirm('還原會取代目前輸入，繼續嗎？')){el('data').value=original;run()}}
+el('download').onclick=()=>{if(!csv)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.download='店算-門市比較.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+run()
+</script></html>

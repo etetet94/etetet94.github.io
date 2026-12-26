@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全景作品展廳｜ET.工作坊</title>
+<meta name="description" content="探索 ET.工作坊的網站、商業工具、品牌視覺、LINE 選單、影音與互動體驗。搜尋作品名稱、操作原型，依需求洽詢專案。">
+<meta name="theme-color" content="#06080e"><meta property="og:title" content="ET.工作坊｜網站設計、互動開發與品牌影像">
+<meta property="og:description" content="從品牌網站到流程自動化。瀏覽設計作品，親手試用互動原型，討論你的專案。">
+<meta property="og:image" content="https://etetet94.github.io/exhibition.webp">
+<meta property="og:image:alt" content="ET.工作坊 數位設計與互動開發">
+<link rel="icon" href="medusa.svg" type="image/svg+xml">
+<link rel="preload" as="font" href="dm.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="image" crossorigin="anonymous" href="atrium.webp"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="lab.css"><link rel="stylesheet" href="experience.css">
+<script src="gsap.js" defer></script><script src="archive.js" defer></script><script src="catalog.js" defer></script><script src="lab.js" defer></script><script src="experience.js" defer></script><script src="studio.js" defer></script>
+<link rel="stylesheet" href="lenis.css"><link rel="stylesheet" href="tide.css">
+<link rel="stylesheet" href="edition.css"><link rel="stylesheet" href="atrium.css"><link rel="stylesheet" href="museum.css">
+<script defer src="rive/rive.js"></script><script defer src="rive/tide.js"></script>
+<script defer src="collection.js"></script><script defer src="showroom.js"></script>
+<link rel="stylesheet" href="space.css"><link rel="stylesheet" href="optics.css"><script defer src="deep.js"></script></head>
+<body id="top" data-space="gallery">
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="conversation" viewBox="0 0 24 24"><path d="M21.5 11.5a9.4 8.6 0 0 1-9.5 8.6 10 10 0 0 1-4-.8l-5.5 1.3L4 16A8.3 8.3 0 0 1 2.5 11.5a9.5 8.6 0 0 1 19 0z"/><path d="M8 11.5h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.6"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M7 4.5a1.4 1.4 0 0 1 2.1-1.2l12 7.5a1.4 1.4 0 0 1 0 2.4l-12 7.5A1.4 1.4 0 0 1 7 19.5z"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M10 7v6M7 10h6"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+</svg>
+
+<a class="skip" href="#archive">跳至作品</a>
+<header class="mast" hidden><div id="nav"></div><button class="hamburger" hidden></button></header>
+<nav id="console" aria-label="展廳導覽">
+<button data-place="home" aria-label="回到入口"><span>入口</span></button>
+<button data-place="gallery" aria-label="作品總覽"><span>展廳</span></button>
+<button data-place="services" aria-label="服務項目"><span>服務</span></button>
+<button data-place="search" aria-label="搜尋作品"><span>搜尋</span></button>
+<button data-place="process" aria-label="合作流程"><span>流程</span></button>
+<button data-ask="0" aria-label="洽詢合作"><span>洽詢</span></button>
+</nav>
+<main>
+<section class="deepsea" aria-labelledby="title" aria-roledescription="互動展廳">
+<div class="hall"></div>
+<canvas id="deep" aria-hidden="true"></canvas>
+<span id="gesture">輕觸光球進入展廳</span>
+<div class="wrap identity" id="welcome"><h1 id="title" lang="en"><span>ET</span> <em>Studio</em></h1>
+<p>網站設計・互動開發・品牌影像</p>
+<div class="heroBtns"><a class="solid" href="gallery.html">作品展廳　↗</a><a class="watch" href="films/index.html"><span class="play"><svg><use href="#play"/></svg></span>自研實錄</a></div></div>
+<div class="label" id="captionBox" hidden>
+ <button class="filterby" id="wing" type="button" aria-label="篩選展區"></button>
+ <h2 id="piece" aria-live="polite"></h2><p id="blurb"></p>
+ <div class="pieceLinks"><button class="solid" id="explore">開啟作品</button><a id="enlarge" target="_blank" rel="noopener" title="放大畫面" hidden><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M8 12h8m-4-4v8"/></svg></a><button id="refAsk">洽詢類似專案 ↗</button></div>
+</div>
+<div id="panorama" hidden>
+ <nav id="lenses" aria-label="展覽視角">
+  <button data-look="stage"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>展台</button>
+  <button data-look="lab"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM8 21h8M9 10l-2 2 2 2m6-4 2 2-2 2"/></svg>自研</button>
+  <button data-look="cosmos"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-38 12 12)"/><circle cx="12" cy="12" r="2"/><circle cx="5" cy="5" r="1.5"/><circle cx="19" cy="18" r="1.5"/></svg>星圖</button>
+  <button data-look="all"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>全覽</button>
+ </nav>
+ <div id="rotunda" hidden>
+  <div id="wingHeading" aria-live="polite"><small id="wingEnglish"></small><b id="wingName"></b></div>
+  <button class="legend wingSide" aria-label="上一個展區"><i>←</i><span id="sideA"></span></button>
+  <div class="legend centerpiece">
+   <button id="focusWork"><span id="focusLabel"></span> <i>↗</i></button>
+   <button id="inside"></button>
+   <div id="stations" role="group" aria-label="選擇展區"></div>
+  </div>
+  <button class="legend wingSide" aria-label="下一個展區"><span id="sideB"></span><i>→</i></button>
+  <span class="gestureHelp">拖曳旋轉　 ·　 滾動換展區</span>
+ </div>
+ <div id="artHeading"><b id="hoverName" aria-live="polite">作品展廳</b><small id="showCount"></small></div>
+ <div id="mini" hidden></div>
+ <div id="wallControl">
+ <select id="sector" aria-label="依服務篩選"></select>
+ <input id="query" type="search" placeholder="找作品或功能" aria-label="找作品或功能" aria-controls="showCount">
+ <button id="out" aria-label="縮小">−</button><button id="in" aria-label="放大">＋</button><button id="whole" aria-label="顯示全部" title="顯示全部">⤢</button>
+ </div>
+ <p id="nothing" hidden>沒有符合的展品。<button id="clearAll">顯示全部</button></p>
+</div>
+<div id="building" hidden><div><p>ET　 / 　EXHIBITION</p><span id="progress"></span></div><button id="skipEntry">跳過動畫　↗</button></div>
+<div class="wrap horizon"><div class="depth"><canvas width="120" height="60" id="tide-rive" aria-hidden="true"></canvas><span>輕觸光球　·　進入展廳</span></div>
+<div class="guide" role="group" aria-label="切換粒子展品">
+<button type="button" id="prevArt" aria-label="上一件展品"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+<div class="plaque"><small id="counter">167 件作品</small><a href="gallery.html?return=1" id="viewArt">作品總覽</a></div>
+<button type="button" id="nextArt" aria-label="下一件展品"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+<button type="button" id="toggle" aria-label="暫停場景" aria-pressed="false"><svg><use href="#pause"/></svg><svg><use href="#play"/></svg></button></div></div>
+<div id="artStatus" aria-hidden="true"></div><div id="travel"></div></section><div id="floorTrack" aria-hidden="true"></div></main>
+ <aside id="sheets" hidden data-lenis-prevent aria-label="展廳導覽"><button id="sheetClose" aria-label="回到展廳"><svg><use href="#close"/></svg></button>
+ <section id="services" class="block"><div class="wrap"><div class="heading"><h2>外包服務 <i>Services</i></h2><p>可委託單項工作，也能整合設計、開發與影像製作。展開各項服務，了解工作範圍與交付內容。</p></div><div id="serviceList"></div><p class="note">洽詢時請簡述用途、現有素材和希望完成的時間。確認需求後，再約定交付格式、修改次數、報價與時程。</p></div></section>
+<section id="archive" class="wrap block"><div class="heading"><h2>展品索引 <i>Index</i></h2>
+<label class="search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" aria-label="搜尋全部作品" placeholder="搜尋作品、品牌或功能" id="find"></label></div>
+<div id="filters" role="group" aria-label="依業務篩選"></div>
+<div class="countbar"><span role="status" id="number"></span><button data-demo="directory">行業工具庫</button></div>
+<div id="indexList"></div><div id="moreResults"></div>
+<p class="note">創作者網站以匿名節錄呈現，照片和資料以示例代替。概念提案不代表正式委託或品牌合作。</p>
+</section><section id="process" class="wrap block steps"><div><h2>合作流程 <i>Process</i></h2><p>全台皆可遠端合作。</p></div>
+<div><details open><summary>怎麼開始討論專案？</summary><p>點選喜歡的作品，開啟完整版後按「洽詢類似專案」，填寫用途、希望完成的時間和需求。直接開啟郵件草稿，或複製內容並貼到 Instagram，確認後由你送出。</p></details>
+<details><summary>報價和交期怎麼確認？</summary><p>網站以頁面與功能評估，工具會確認資料來源和串接需求，視覺與影片則依尺寸、支數、片長及素材狀態評估。雙方先確認工作範圍、費用、付款方式和交期，再開始製作。</p></details>
+<details><summary>可以先看初稿再修改嗎？</summary><p>可以。依專案先提供版面、分鏡或可操作的原型。修改輪次與交付格式會寫在報價裡，若中途增加功能，會先說明費用和時程的變動。</p></details>
+<details><summary>討論時需要提供真實客戶資料嗎？</summary><p>初步討論只需要範例。請先遮住個資、帳號和機密數字，並以假資料說明流程。這裡的示範表單不會把輸入內容傳到伺服器。</p></details></div>
+</section>
+</aside>
+<dialog data-lenis-prevent id="modal" aria-labelledby="modalTitle"><div class="inner"><button id="dismiss" aria-label="關閉視窗"><svg><use href="#close"/></svg></button><div id="panel"></div></div></dialog>
+</body></html>

@@ -1,0 +1,130 @@
+<!doctype html><html lang=zh-Hant><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>對幀｜雙版審片台</title>
+<style>
+*{box-sizing:border-box}body{max-width:1260px;margin:auto;background:#151518;color:#faf7f1;font:16px/1.6 system-ui;padding:2% 4%}header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header,footer{border-block:1px solid #64646b;padding:12px 0;font-size:14px;color:#dedbd6}.compare{display:grid;grid-template-columns:1.35fr 1fr;gap:4%;margin-block:24px}section,article,figure{min-width:0;margin:0}h1{font-size:clamp(26px,3vw,40px);margin:18px 0 0}h2{font-size:19px;color:#ffbd93;margin:0}p{margin:6px 0 16px;color:#d3d1ce}button,select,textarea{color:inherit;background:#242429;border:1px solid #77777c;border-radius:5px;padding:10px 12px;font:inherit;min-height:44px;max-width:100%}button{cursor:pointer}button[aria-pressed=true],button:hover{color:#231908;background:#ffc298;border-color:#ffc298}button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #6ee3c3;outline-offset:3px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}video{display:block;width:100%;aspect-ratio:9/16;background:#000}figcaption{padding:7px 0;display:flex;justify-content:space-between;flex-wrap:wrap;font:14px/1.7 monospace}nav{margin-bottom:14px}nav button{flex:1}#list button{width:100%;text-align:left;margin:4px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}small{font-size:14px}b{color:#88dfc3}textarea{display:block;width:100%;margin:6px 0 12px;resize:vertical}hr{border:0;border-top:1px solid #606066;margin:16px 0}a{color:#ffca9e}footer{overflow-wrap:anywhere}summary{cursor:pointer;padding:10px 0}#msg{color:#ffca9e}
+@media(max-width:820px){.compare{display:block}body{padding:14px}article{margin-top:20px}.pair{gap:7px}nav button{padding:7px}#list button{font-size:15px}}
+
+video{aspect-ratio:16/10;object-fit:contain}video.tall{aspect-ratio:9/16;max-height:60vh}
+input{display:block;color:inherit;font:inherit;max-width:100%;min-width:0;margin:6px 0 12px}
+input::file-selector-button{padding:10px;border:0;border-radius:4px;margin-right:8px}
+#workspace[hidden],#setup[hidden]{display:none}
+#workspace{margin-bottom:24px}#list{max-height:290px;overflow:auto}#list button{overflow-wrap:anywhere}#list small{flex-shrink:0}
+#setup{max-width:900px;margin:24px auto}#setup .pair{gap:18px}
+#setup label{min-width:0}#warn{color:#ffbf90;overflow-wrap:anywhere}
+#list button.selected{border-left:6px solid #ffbd93}#setup textarea{white-space:pre;overflow:auto;font:15px/1.7 monospace}
+@media(max-width:650px){#setup .pair{display:block}#workspace .pair.wide{display:block}}
+</style><header><b>對幀　／　雙版審片台</b><span>離線版　1.0</span></header>
+<main><div id=setup><h1>把兩版剪輯放在一起看。</h1>
+<p>選取本機影片，逐條對照剪輯意見。影片不會上傳。支援瀏覽器可播放的固定幀率 MP4、WebM。</p>
+<div class=pair><label>原版 A<input type=file id=old accept="video/mp4,video/webm"></label><label>修訂版 B<input type=file id=new accept="video/mp4,video/webm"></label></div>
+<label>兩版共同幀率 <select id=fps><option>24</option><option>25</option><option>30</option><option>50</option><option>60</option></select></label>
+<h2 style="margin-top:24px">定位清單</h2>
+<p>每列填入 A 幀、B 幀、意見，以 Tab 分隔。第 1 幀的編號為 0。沒有對應畫面時 B 填「刪除」。以下為《留一個位子》樣片定位。</p>
+<label for=points>貼上三欄資料（不含欄名，最多 200 條）</label>
+<textarea id=points rows=6></textarea>
+<label>或匯入單元定位／恢復既有專案（選擇 JSON 會取代上方清單與幀率）<input id=restore type=file accept=".json"></label>
+<button id=start>開始審片</button> <button id=blank>清空範例與專案選擇</button><p id=warn role=alert></p>
+<small>恢復時請重新選擇相同 A、B 影片。以檔名、大小和長度防止誤選，仍請自行核對畫面。播放器定位為近似值，請以剪輯軟體確認精準幀。</small></div>
+<div id=workspace hidden><div class=row><h1 id=heading>審片</h1><button id=backup>保存專案 JSON</button></div>
+<p>專案包含影片檔名、定位和意見，不含影片。CSV 僅用於交接。開啟新專案前請先保存，再重新整理頁面。</p>
+<div class="compare"><section><div class=pair>
+<figure><figcaption>A COPY <span id=at></span></figcaption><video id=a controls playsinline preload=auto aria-label="原始影片"></video></figure>
+<figure><figcaption>B COPY <span id=bt></span></figcaption><video id=b controls playsinline preload=auto aria-label="修訂影片"></video></figure>
+</div><div role=status id=msg></div><p id=reason></p>
+<button id=back>回到本條對照點</button>
+</section>
+<article><h2>本輪審片意見</h2><p id=progress></p><nav id=rounds aria-label="選擇修改輪次"></nav>
+<div id=list></div><hr><div class=row><label for=state>本條處理結果</label><select id=state><option>待核對</option><option>已確認</option><option>需再修</option><option>不適用</option></select></div>
+<label for=memo>剪輯備註</label><textarea id=memo rows=2 maxlength=500 placeholder="例如：切到店主前保留半秒雨聲"></textarea>
+<div class=row><button id=save>匯出三輪紀錄</button><b id=count></b></div>
+<p>各輪獨立記錄。三輪共用一組影片，不會修改原檔。關閉前請保存專案。</p></article></div></div></main>
+<footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer>
+<script>
+const $=id=>document.getElementById(id),v=[$('a'),$('b')]
+let context='',items=[],log=[],round=0,active=0,fps=24,files=[]
+$('points').value="24\t24\t確認紅凳的登場位置\n72\t72\t降低雨珠鏡頭的彩度\n120\t刪除\t拿掉巷口全景\n240\t192\t確認煎餅與字幕的節奏\n504\t456\t核對結尾對白與笑容"
+function tc(n){return n===null?'已刪除':[Math.floor(n/fps/3600),Math.floor(n/fps/60)%60,Math.floor(n/fps)%60,n%fps].map(x=>String(x).padStart(2,'0')).join(':')}
+function seek(){
+ const [a,b]=items[active]
+ $('at').textContent=tc(a);$('bt').textContent=tc(b)
+ $('reason').textContent=b===null?'原鏡已刪除，右側暫時隱藏以免誤認。':('B 版相對 A 版偏移 '+(b-a)+' 幀。兩版可分別播放。')
+ v[1].hidden=b===null;v[1].style.visibility=b===null?'hidden':'visible'
+ v.forEach((video,i)=>{video.pause();const n=i?b:a;if(n!==null)video.currentTime=Math.min((n+0.5)/fps,video.duration-0.000001)})
+}
+function draw(){
+ const item=log[round][active]
+ $('state').value=item.state;$('memo').value=item.memo
+ Array.from($('rounds').children).forEach((x,i)=>x.setAttribute('aria-pressed',String(round===i)))
+ Array.from($('list').children).forEach((x,i)=>{x.setAttribute('aria-pressed',String(active===i));x.lastChild.textContent=log[round][i].state})
+ $('progress').textContent='第 '+(round+1)+' 輪　／　待核對 '+log[round].filter(x=>x.state==='待核對').length+' 條，需再修 '+log[round].filter(x=>x.state==='需再修').length+' 條'
+ $('count').textContent='已記錄 '+log.flat().filter(x=>x.state!=='待核對'||x.memo).length+' 條'
+}
+function button(parent,text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;$(parent).append(b);return b}
+
+function check(cond,msg){if(!cond)throw Error(msg)}
+function load(video,file){
+ return new Promise((resolve,reject)=>{
+ const timer=setTimeout(()=>reject(Error('影片讀取逾時，請重選。')),12000)
+ video.onloadedmetadata=()=>{clearTimeout(timer);video.classList.toggle('tall',video.videoHeight>video.videoWidth);resolve(video.duration)}
+ video.onerror=()=>{clearTimeout(timer);reject(Error('無法播放影片，請改用 H.264 MP4。'))}
+ if(video.src)URL.revokeObjectURL(video.src)
+ video.src=URL.createObjectURL(file)
+ })
+}
+$('blank').onclick=()=>{$('points').value='';$('restore').value='';$('points').focus()}
+$('start').onclick=async()=>{
+ $('warn').textContent='';$('start').disabled=true
+ try{
+ const media=[$('old').files[0],$('new').files[0]]
+ check(media.every(Boolean),'請分別選擇原版和修訂版影片。')
+ const restore=$('restore').files[0]
+ check(!restore||restore.size<=3000000,'專案檔案過大。')
+ const payload=restore?JSON.parse(await restore.text()):null
+ const hand=payload?.format==='ET-Points-1'?payload:null
+ const data=hand?null:payload
+ if(hand)check(Number.isInteger(hand.unit)&&hand.unit>0&&hand.unit<=999&&['順剪 → A Copy','A Copy → Final','Final → 勘誤'].includes(hand.stage),'單元或版本不符。')
+ check(!restore||hand||data?.format==='ET-CutReview-1','專案格式不符。')
+ const rate=payload?payload.fps:+$('fps').value
+ check([24,25,30,50,60].includes(rate),'不支援此幀率。')
+ const list=payload?payload.items:$('points').value.split(/\r?\n/).filter(x=>x.trim()).map((line,i)=>{
+ const r=line.split('\t').map(x=>x.trim())
+ check(r.length===3&&/^\d+$/.test(r[0])&&(r[1]==='刪除'||/^\d+$/.test(r[1])),'第 '+(i+1)+' 列請使用三欄，以 Tab 分隔。')
+ return [+r[0],r[1]==='刪除'?null:+r[1],r[2]]
+ })
+ check(Array.isArray(list)&&list.length>0&&list.length<=200,'定位清單需有 1 至 200 條。')
+ const duration=await Promise.all(media.map((file,i)=>load(v[i],file)))
+ const info=media.map((f,i)=>[f.name,f.size,Math.round(duration[i]*rate)])
+ check(duration.every(x=>Number.isFinite(x)&&x>0)&&v.every(x=>x.videoWidth>0),'無法確認影片格式。')
+ check(!data||JSON.stringify(data.files)===JSON.stringify(info),'影片與保存的專案不符，請檢查 A、B 順序。')
+ const frame=(x,i)=>Number.isSafeInteger(x)&&x>=0&&x<info[i][2]
+ list.forEach((x,i)=>check(Array.isArray(x)&&x.length===3&&frame(x[0],0)&&(x[1]===null||frame(x[1],1))&&typeof x[2]==='string'&&x[2].trim()&&x[2].length<=300,'第 '+(i+1)+' 條超出影片範圍或意見格式不符。'))
+ const saved=data?data.log:Array.from({length:3},()=>list.map(()=>({state:'待核對',memo:''})))
+ check(Array.isArray(saved)&&saved.length===3&&saved.every(group=>Array.isArray(group)&&group.length===list.length&&group.every(row=>['待核對','已確認','需再修','不適用'].includes(row?.state)&&typeof row.memo==='string'&&row.memo.length<=500)),'審片紀錄格式不符。')
+ items=list;log=saved;fps=rate;files=info
+ context=hand?'單元 '+hand.unit+' · '+hand.stage:typeof data?.context==='string'?data.context.slice(0,60):''
+ $('heading').textContent=(context||'雙版審片')+' · '+fps+' fps'
+ if(hand)$('msg').textContent='請核對單元與檔案順序：A '+files[0][0]+' ／ B '+files[1][0]+'。替換段僅標示起點。'
+ $('setup').hidden=true;$('workspace').hidden=false
+ if(v.every(x=>!x.classList.contains('tall')))document.querySelector('#workspace .pair').classList.add('wide')
+ log.forEach((_,i)=>button('rounds','第 '+(i+1)+' 輪',()=>{round=i;draw()}))
+ items.forEach((x,i)=>button('list',x[2],()=>{active=i;draw();seek()}).append(document.createElement('small')))
+ v.forEach(video=>video.onplay=()=>v.find(x=>x!==video).pause())
+ draw();seek();$('back').focus()
+ }catch(e){$('warn').textContent=e instanceof SyntaxError?'請使用有效的專案 JSON。':e.message}
+ finally{$('start').disabled=false}
+}
+$('backup').onclick=()=>{
+ const url=URL.createObjectURL(new Blob([JSON.stringify({format:'ET-CutReview-1',context,fps,files,items,log})],{type:'application/json'}))
+ const a=document.createElement('a');a.href=url;a.download='對幀專案.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+$('back').onclick=seek
+$('state').onchange=()=>{log[round][active].state=$('state').value;draw()}
+$('memo').oninput=()=>{log[round][active].memo=$('memo').value;$('count').textContent='已記錄 '+log.flat().filter(x=>x.state!=='待核對'||x.memo).length+' 條'}
+$('save').onclick=()=>{
+ const cells=[['單元與版本','幀率','輪次','意見','A幀','B幀','判定','備註']]
+ log.forEach((rows,i)=>rows.forEach(({state,memo},j)=>cells.push([context,fps,i+1,items[j][2],items[j][0],items[j][1]??'刪除',state,memo])))
+ const quote=x=>{const t=String(x);return '"'+(/^[\s\u0000-\u001f]*[=+@-]/.test(t)?"'":'')+t.replaceAll('"','""')+'"'}
+ const url=URL.createObjectURL(new Blob(['\uFEFF'+cells.map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
+ const a=document.createElement('a');a.href=url;a.download='審片紀錄.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+
+</script></html>

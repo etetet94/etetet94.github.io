@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>一鍋豆漿｜麥可利合作概念試作</title>
+<style>
+*{box-sizing:border-box}body{background:#faf5e6;color:#443524;font:16px/1.65 system-ui;margin:24px auto;padding:0 5%;max-width:950px}header{padding:28px;background:#204b43;color:#fff8da;border-radius:24px;position:relative;overflow:hidden}svg{position:absolute;right:0;bottom:-8px;width:190px}h1{position:relative;line-height:1.25;font-size:clamp(28px,4vw,40px);margin-bottom:8px}section{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}input{width:100%;padding:10px;font:inherit;border:1px solid #ded3b5;background:white;border-radius:10px}button{cursor:pointer;border:0;border-radius:22px;background:#f0cd76;color:#332b1b;padding:11px 16px;font:inherit;margin:10px 5px 10px 0}h2{font-size:18px;margin-bottom:8px}article{padding:15px;background:white;border-radius:14px}b{display:block;font-size:22px;color:#204b43}output{display:block;font-weight:bold;margin:14px 0;color:#90420e}footer{font-size:14px;margin-top:20px}a{color:inherit}#bar{background:#decaa4;height:18px;display:flex;overflow:hidden;border-radius:12px}#bar i{background:#29675a}#bar i+i{background:#cf812e}@media(max-width:650px){svg{opacity:.25}section{gap:6px}article{padding:8px}b{font-size:17px}body{font-size:14px}}
+</style>
+<header><svg viewBox="0 0 200 150" aria-hidden="true"><path fill="#f5c664" d="M20 39h80l-8 101H30Z"/><ellipse cx="60" cy="39" rx="40" ry="11" fill="#fffadd"/><path fill="#e38843" d="M104 70h73l-7 70h-60Z"/><ellipse cx="140" cy="70" rx="36" ry="9" fill="#fffadd"/><g stroke="#fffadd" stroke-width="4" fill="none"><path d="M113 52q-16-12 0-24t0-22M143 52q-16-12 0-24t0-22"/></g><g transform="rotate(-22 62 91)" fill="#204b43"><ellipse cx="62" cy="91" rx="21" ry="13"/><ellipse cx="141" cy="142" rx="16" ry="10"/></g></svg>ET　/　麥可利合作概念試作<h1>一鍋豆漿，<br>最後賣了幾杯？</h1></header>
+<p>以下數字均為虛構，非品牌售價或產品規格。比較同一鍋在不同銷量下的成本，資料只留在本頁。</p>
+<form id="fields"><h2>01　煮好後的整鍋資料</h2><section></section><h2>02　小杯</h2><section></section><h2>03　大杯</h2><section></section></form>
+<button id="base">示例 A　剩 2 公升</button><button id="full">示例 B　再售 4 大杯</button>
+<div id="bar"><i></i><i></i></div><output id="msg" aria-live="polite"></output>
+<section id="results"></section><p id="summary"></p>
+<footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer>
+<script>
+function calc(v){
+if(v.length!==11||v.some(x=>!Number.isFinite(x)||x<0||x>1000000)||[0,3,4,7,8].some(i=>!Number.isInteger(v[i]))||!v[0]||!v[3]||!v[7])throw Error('請填有效數字，容量須為正整數，杯數須為非負整數。')
+const [ml,raw,labor,a,n,pa,sa,b,m,pb,sb]=v,x=a*n,y=b*m,left=ml-x-y
+if(left<0)throw Error('實售量超出整鍋容量 '+(-left)+' ml，請檢查杯數或實裝容量。')
+const rate=(raw+labor)/(x+y||1)
+return {x,y,left,small:n?a*rate+pa:null,large:m?b*rate+pb:null,gain:n*(sa-pa)+m*(sb-pb)-raw-labor}
+}
+const el=k=>document.getElementById(k),fmt=x=>x===null?'未售出':x.toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2})+' 元'
+const fields=['整鍋 ml','原料與糖（元）','人力水電（元）',...Array(2).fill(['實裝 ml','實售杯數','包材元／杯','售價元／杯']).flat()]
+const boxes=document.querySelectorAll('form section')
+fields.forEach((label,i)=>{const l=document.createElement('label');l.textContent=label;const f=document.createElement('input');f.type='number';f.min=0;f.max=1000000;f.step=[0,3,4,7,8].includes(i)?1:.01;f.required=true;l.append(f);boxes[i<3?0:i<7?1:2].append(l)})
+const inputs=[...document.querySelectorAll('input')]
+function render(){
+el('results').replaceChildren();el('summary').textContent=''
+const bars=el('bar').children
+for(const b of bars)b.style.width='0%'
+try{
+const v=inputs.map(x=>x.validity.valid?x.valueAsNumber:NaN),r=calc(v)
+bars[0].style.width=100*r.x/v[0]+'%';bars[1].style.width=100*r.y/v[0]+'%'
+el('msg').textContent='小杯 '+r.x+' ml　大杯 '+r.y+' ml　剩餘 '+r.left+' ml'
+for(const [k,value] of [['小杯成本',r.small],['大杯成本',r.large],['整鍋貢獻',r.gain]]){
+let a=document.createElement('article'),b=document.createElement('b');a.textContent=k;b.textContent=fmt(value);a.append(b);el('results').append(a)}
+el('summary').textContent='剩量相當於 '+Math.floor(r.left/v[7])+' 個完整大杯，或 '+Math.floor(r.left/v[3])+' 個完整小杯。'
+}catch(e){el('msg').textContent=e.message}
+}
+function demo(m){[10000,120,60,300,10,2,20,500,m,3,30].forEach((x,i)=>inputs[i].value=x);render()}
+el('fields').oninput=render;el('fields').onsubmit=e=>e.preventDefault();el('base').onclick=()=>demo(10);el('full').onclick=()=>demo(14);demo(10)
+</script></html>
+

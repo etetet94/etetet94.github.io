@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>聽打快手｜逐字稿費用覆核・非官方試作</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f0;color:#112c39;font:18px/1.6 "Microsoft JhengHei",sans-serif}main{max-width:1090px;margin:auto;padding:26px 4%}header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header,footer{border-block:2px solid;padding:12px 0;font-size:16px}h1{font-size:clamp(28px,4vw,46px);margin:24px 0 4px}h2,legend{font-size:21px;font-weight:700}legend{padding:0}p{margin:6px 0 19px}svg{width:130px}article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5%;align-items:start;margin:24px 0}fieldset{border:0;border-bottom:1px solid #81949b;margin:0 0 18px;padding:0 0 14px;min-width:0}label{display:flex;gap:8px;min-height:46px;align-items:center;cursor:pointer}input,button,select{font:inherit;color:inherit;padding:8px;border:2px solid #49626e;border-radius:5px;max-width:100%;background:white}input[type=number]{width:6em}input[type=checkbox]{width:23px;height:23px;accent-color:#005c59;flex-shrink:0}button{cursor:pointer;font-weight:bold}button:hover{background:#ceeee5}select{width:100%}a{color:#005453}*:focus-visible{outline:4px solid #b54100;outline-offset:3px}section{background:#103746;color:#fff;padding:24px;border-radius:8px;overflow-wrap:anywhere}section h2{margin-top:0}section button{color:#103746}section a{color:#bcfff0}section :focus-visible{outline-color:#ffda60}strong{display:block;color:#98f5d8;font:700 clamp(26px,4vw,40px)/1.4 system-ui;margin-bottom:16px}dl{margin:0 0 12px}dl div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid #789199;padding-block:9px}dd{margin:0;font-weight:700}#formula{font-size:17px}#err{color:#ffe98f}footer{margin-top:20px;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:700}.skip{position:absolute;left:-9999px}.skip:focus{position:static}#feedback{display:block;margin-top:10px}#receipt{white-space:pre-wrap}
+@media(max-width:820px){article{display:block}section{margin-top:20px;padding:18px}svg{width:90px}input[type=number]{width:5em}}
+@media print{*:focus-visible{outline:none}body{font-size:12pt;background:white}article{display:block}form,button,summary,details,.skip,svg,#feedback,section a{display:none}section,strong{color:#112c39;background:white;padding:0}main{padding:0}header,footer{font-size:11pt}}
+</style>
+<main><a class=skip href="#bill">略過輸入，前往費用明細</a>
+<header><b>聽打快手　／　逐字稿</b><svg viewBox="0 0 160 44" aria-hidden=true><path stroke="#006457" stroke-linecap="round" stroke-width="6" d="M5 21v2m11-10v18m11-25v32m11-26v20m11-13v6m11-9v12m11-23v34m11-28v22m11-14v6m11-9v12"/><path stroke="#b54100" stroke-width="5" fill="none" d="M118 21l11 11 23-24"/></svg></header>
+<h1>逐字稿費用覆核</h1><p>離線試算，不需上傳錄音。只計入需要謄寫的說話者。</p>
+<label for=demo>帶入虛構示例</label><select id=demo><option value=0>四人會議 · 一般</option><option value=1>四人會議 · 全台語</option><option value=2>四人會議 · 吵雜及急件</option><option value=3 disabled>自行調整</option></select>
+<article><form id=f>
+<fieldset><legend>錄音長度</legend><div class=row><label>分鐘<input id=min type=number required min=0 max=9999 value=94></label><label>秒<input id=sec type=number required min=0 max=59 value=30></label></div></fieldset>
+<fieldset><legend>謄寫範圍</legend><label class=row>需謄寫人數<input type=number id=people required min=1 max=999 value=4></label><label><input type=checkbox id=tai>整段錄音為台語</label></fieldset>
+<fieldset><legend>特殊情況與急件</legend>每項加計基本費的 20%，請人工勾選。
+<label><input type=checkbox name=extra>環境吵雜</label><label><input type=checkbox name=extra>發音含糊</label><label><input type=checkbox name=extra>鄉音或其他語言</label><label><input type=checkbox name=extra>特殊格式</label><label><input type=checkbox name=extra>已由承辦人確認為急件</label></fieldset>
+<button type=submit>跳至費用明細</button></form>
+<section id=bill tabindex="-1" aria-labelledby=title><h2 id=title>費用明細</h2><div id=err role=alert></div>
+<div id=valid><div id=receipt><div id=meta></div><dl id=lines></dl><p id=formula></p>含行政費試算（新台幣）<strong id=total></strong></div>
+<p>依虛構示例先列小計，另加 5% 行政費。未將尾數取整，實際計費請由團隊確認。僅限逐字稿，不含字幕時間軸。</p>
+<div class=row><button id=copy>複製明細</button><button id=print>列印</button></div></div>
+<span id=feedback role=status></span><a href="#min">回到錄音長度</a></section></article>
+<details open><summary>試算依據與適用範圍</summary><p>以虛構費率模擬逐字稿費用。非正式報價，不適用字幕時間軸或圖片轉文字。未確認現行費率、短檔最低收費及急件期限，請先覆核。</p></details>
+<footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer></main>
+<script>
+const $=s=>document.getElementById(s),boxes=[...document.getElementsByName('extra')],money=c=>'NT$'+(c/100).toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2})
+function estimate(m,s,p,t,k){
+ const minutes=m+Number(s>=30),group=Math.min(3,Math.floor((p-1)/2)),rate=(t?[35,40,45,50]:[20,25,30,35])[group],base=minutes*rate*100,extra=base*k/5,sub=base+extra,fee=sub/20
+ return {minutes,group,rate,base,extra,sub,fee,total:sub+fee}
+}
+let summary=''
+function update(){
+ const m=+$('min').value,s=+$('sec').value,p=+$('people').value,t=$('tai').checked,chosen=boxes.filter(b=>b.checked).map(b=>b.parentElement.textContent)
+ const ok=$('f').checkValidity()&&m*60+s>=30
+ $('feedback').textContent='';$('valid').hidden=!ok
+ $('err').textContent=ok?'':!$('f').checkValidity()?'請填寫整數。分鐘 0 至 9999，秒數 0 至 59，人數 1 至 999。':'不足 30 秒，請人工確認最低收費。'
+ summary=$('err').textContent
+ if(!ok)return
+ const q=estimate(m,s,p,t,chosen.length)
+ const meta=m+' 分 '+s+' 秒 → '+q.minutes+' 分鐘 · '+p+' 人 · '+(t?'全台語':'一般')+' · '+ 'ABCD'[q.group]+' 級'
+ const lines=[['基本費（每分 '+q.rate+' 元）',q.base],['加成 '+chosen.length*20+'%',q.extra],['行政費前小計',q.sub],['行政費 5%',q.fee]]
+ $('meta').textContent=meta;$('lines').replaceChildren()
+ for(const [k,v] of lines){const d=document.createElement('div');d.innerHTML='<dt>'+k+'</dt><dd>'+money(v)+'</dd>';$('lines').append(d)}
+ $('formula').textContent=chosen.length?'加成項目　'+chosen.join('、'):'無特殊加成'
+ $('total').textContent=money(q.total)
+ summary=[meta,...lines.map(([k,v])=>k+' '+money(v)),$('formula').textContent,'含行政費試算 '+money(q.total),'非正式報價，費率及尾數待確認。'].join('\n')
+}
+$('demo').onchange=()=>{const i=$('demo').selectedIndex;$('f').reset();$('tai').checked=i===1;boxes[0].checked=boxes[4].checked=i===2;update();$('feedback').textContent='已帶入範例，合計 '+$('total').textContent}
+$('f').oninput=()=>{$('demo').selectedIndex=3;update()}
+$('f').onsubmit=e=>{e.preventDefault();update();$('bill').focus();$('feedback').textContent=$('valid').hidden?'':'含行政費試算 '+$('total').textContent}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary);$('feedback').textContent='已複製明細'}catch{$('feedback').textContent=summary;const r=document.createRange();r.selectNodeContents($('feedback'));window.getSelection().removeAllRanges();window.getSelection().addRange(r)}}
+$('print').onclick=()=>window.print()
+update()
+</script></html>

@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>CoCo 壱番屋｜會員套餐，怎麼配？</title>
+<style>body{margin:26px auto;padding:0 5%;max-width:930px;background:#faf7ef;color:#29261e;font:16px/1.65 system-ui}header,footer{font-size:14px;letter-spacing:1px}aside{background:#ffc441;color:#3d2416;display:flex;align-items:center;justify-content:space-between;padding:18px 5%;margin:20px 0;border-radius:34px}svg{width:34%}h1{font:700 clamp(24px,4vw,42px)/1.35 system-ui;margin:10px 0}section,main{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:16px}label{min-width:0}input,button,select{font:inherit;padding:10px;border-radius:7px;border:1px solid #d6c7b2;background:white}input[type=number]{display:block;width:100%;box-sizing:border-box}main{padding:24px;background:#30291f;color:white;border-radius:12px;margin:24px 0}b{display:block;color:#ffd279;font-size:27px}nav{margin:16px 0}nav label{display:inline-block;padding:8px}button{cursor:pointer}a{color:inherit}footer{margin-top:20px} @media(max-width:600px){section,main{grid-template-columns:1fr 1fr}aside{display:block}svg{width:58%;display:block;margin:auto}b{font-size:21px}}@media print{button{display:none}main,b,aside{color:black}svg{width:20%}}</style>
+<header>店算　／　CoCo 壱番屋　·　非官方提案試作</header><aside><div>CURRY CLUB　 /　01<h1>會員套餐，怎麼配？</h1>勾選配餐，試算會員優惠門檻。</div><svg viewBox="0 0 265 180" aria-hidden="true"><ellipse cx="138" cy="104" rx="117" ry="65" fill="#773b15"/><ellipse cx="132" cy="96" rx="117" ry="65" fill="#fff8df"/><ellipse cx="132" cy="96" rx="98" ry="49" fill="#bd571e"/><path fill="#ffeabe" d="M45 91q-6-46 54-48t54 51q-4 35-70 30-42-2-38-33"/><g fill="#833311" stroke="#efa33f" stroke-width="5" transform="rotate(22 130 90)"><rect x="85" y="64" width="19" height="48" rx="9"/><rect x="108" y="55" width="19" height="63" rx="9"/><rect x="131" y="53" width="19" height="65" rx="9"/><rect x="154" y="64" width="19" height="47" rx="9"/></g><g fill="#67924b"><circle cx="198" cy="89" r="9"/><circle cx="183" cy="110" r="7"/><circle cx="187" cy="81" r="6"/></g></svg></aside>
+<nav><label><input type="checkbox" checked>小沙拉</label><label><input type="checkbox" checked>飲料</label><label><input type="checkbox" >甜點</label><label><input type="checkbox" >每日例湯</label></nav>
+<section><label>咖哩主餐<input type="number" required min="0" max="1000000" step="1" value="220"></label><label>整組變動成本<input type="number" required min="0" max="1000000" step="1" value="135"></label><label>飲料單價<input type="number" required min="0" max="1000000" step="1" value="75"></label><label>甜點單價<input type="number" required min="0" max="1000000" step="1" value="60"></label><label>會員折抵<input type="number" required min="0" max="1000000" step="1" value="20"></label><label>原售組數<input type="number" required min="0" max="1000000" step="1" value="1000"></label><label>預估組數<input type="number" required min="0" max="1000000" step="1" value="1150"></label><label>活動固定支出<input type="number" required min="0" max="1000000" step="1" value="3000"></label></section>
+<main aria-live="polite"></main><p id="note"></p><button onclick="window.print()">列印或存成 PDF</button> <button onclick="location.reload()">重設範例</button>
+
+<script>
+function curry([p,c,drink,sweet,discount,n,m,f],items){
+const extra=[0,30,55,80,100][items.length],diff=(items.includes('飲料')?Math.max(0,drink-60):0)+(items.includes('甜點')?Math.max(0,sweet-60):0)
+const price=p+extra+diff,unit=price-discount-c
+if(discount>price)throw Error('折扣不能高於餐點合計')
+return [extra,diff,price,(price-discount)*1.1,unit*m-(price-c)*n-f,unit>0?Math.max(0,Math.ceil(((price-c)*n+f)/unit)):null]
+}
+const q=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s))
+function update(){
+const fields=all('section input'),items=all('nav input:checked').map(x=>x.parentNode.textContent.trim())
+q('#note').textContent=''
+try{
+if(fields.some(x=>!x.checkValidity()))throw Error('請確認各欄位皆為有效數字，數量須為整數。')
+const vals=curry(fields.map(x=>x.valueAsNumber),items)
+const names=["套餐加價","飲品甜點補差","折抵前小計","優惠後含清潔費","活動貢獻差額","追平所需組數"]
+q('main').innerHTML=vals.map((x,i)=>'<div>'+names[i]+'<b>'+(x===null?'無法追平':x.toLocaleString('zh-TW',{maximumFractionDigits:2}))+'</b></div>').join('')
+const t=vals.at(-1),m=fields[6].valueAsNumber
+q('#note').textContent=(items.length?'套餐 '+'ABCD'[items.length-1]:'單點主餐')+'　'+(t===null?'單位貢獻非正，增加銷量無法改善。':m<t?'預估還差 '+(t-m)+' 份才能追平。':'預估已達原方案總貢獻。')
+}catch(e){q('main').textContent=e.message}
+}
+document.oninput=update;update()
+</script><footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer></html>

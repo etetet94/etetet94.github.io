@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>拾光｜紀念影片排片單</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; frame-src 'self' about:; form-action 'none'"><style>
+*{box-sizing:border-box}body{background:#f6f2e9;color:#38372e;font:16px/1.7 system-ui;max-width:1060px;margin:auto;padding:4vw}header{border-bottom:1px solid #aaa28a;letter-spacing:4px;color:#756044}h1{font:normal 52px serif;letter-spacing:5px;margin:24px 0}h2{margin:0;font:normal 26px serif}article{background:#fffdf8;margin:16px 0;padding:20px;border-radius:12px;border-left:4px solid #bca16c}button,input{font:inherit;max-width:100%;padding:7px;border:1px solid #c8b69b;color:inherit;background:white;border-radius:6px}button{cursor:pointer}button:disabled{opacity:.4}nav button{background:#3d524b;color:white;padding:10px 16px}section{display:flex;flex-wrap:wrap;gap:12px}figure{width:150px;margin:10px 0;font-size:14px;overflow-wrap:anywhere}img{width:150px;height:104px;object-fit:contain;background:#eee8dc}figure button{padding:4px 9px}aside{padding:18px;background:#3d524b;color:#fff6dc;border-radius:10px}small{display:block}footer{margin:24px 0}output{display:block;color:#80512b}@media print{input,button,nav{display:none}figure{break-inside:avoid}aside{color:black}}
+
+html{overflow-wrap:anywhere} input,textarea,select{max-width:100%;min-width:0} @media(max-width:620px){body{padding:16px!important}input,select,button{font-size:16px!important}header{max-width:100%} h1{font-size:27px!important} main{min-width:0}}
+</style>
+<header>ET　/　PHOTO EDIT　　01</header><h1>拾光</h1>
+<p>紀念影片排片單　·　全長 08:00，24 fps。每章首 4 秒留給章名，照片依序均分剩餘時間。可調整各章秒數，合計須為 480 秒。</p>
+<aside aria-live="polite"></aside><main></main>
+<nav><button id="exportBtn">匯出時間表 CSV</button> <button onclick="print()">列印核對稿</button></nav>
+<footer>ET.工作坊　／　示範資料，僅供本機試用。關閉前請自行保留結果。</footer>
+<script>
+function timing(seconds,count){
+ if(!Number.isInteger(seconds)||seconds<5||seconds>480||!Number.isInteger(count)||count<0||count>seconds-4)throw Error('每章需 5 至 480 整秒，每張照片至少 1 秒')
+ const frames=(seconds-4)*24
+ return Array.from({length:count},(_,i)=>[96+Math.floor(i*frames/count),96+Math.floor((i+1)*frames/count)])
+}
+const tc=f=>[0,Math.floor(f/1440),Math.floor(f/24)%60,f%24].map(n=>String(n).padStart(2,'0')).join(':')
+const csv=x=>'"'+String(x).replace(/^[\s]*[=+@-]/,s=>"'"+s).replaceAll('"','""')+'"'
+const main=document.querySelector('main'),statusBar=document.querySelector('aside'),save=document.querySelector('#exportBtn')
+const chapters=['成長','求學','工作','家庭','朋友'].map((name,i)=>{
+ let el=document.createElement('article'),photos=[]
+ el.innerHTML='<h2>0'+(i+1)+'　'+name+'</h2><label>秒數 <input type=number min=5 max=480 value="'+[90,75,75,150,90][i]+'"></label> <label>加入照片 <input type=file multiple accept="image/jpeg,image/png,image/webp"></label><output></output><section></section>'
+ main.append(el)
+ let [sec,file]=el.querySelectorAll('input')
+ sec.oninput=draw
+ file.onchange=()=>{
+ for(let f of file.files){
+ if(!['image/jpeg','image/png','image/webp'].includes(f.type)){alert('略過不支援的格式，請用 JPEG、PNG 或 WebP');continue}
+ if(photos.some(p=>p.key===f.name+'|'+f.size)){alert('本章已存在同名同大小的照片，已略過');continue}
+ photos.push({name:f.name,key:f.name+'|'+f.size,url:URL.createObjectURL(f)})}
+ file.value='';draw()}
+ return {name,el,sec,photos}
+})
+let rows=[]
+function draw(){
+ save.disabled=true;rows=[['章節','檔名','起點','終點','影格數']]
+ let start=0,total=0,empty=0,errors=[]
+ for(let {name,el,sec,photos} of chapters){
+ let box=el.querySelector('section'),msg=el.querySelector('output'),s=sec.valueAsNumber
+ box.replaceChildren();let t=[]
+ try{t=timing(s,photos.length);msg.textContent=photos.length?photos.length+' 張，平均 '+((s-4)/photos.length).toFixed(1)+' 秒／張':'尚未加入照片'}catch(e){errors.push(name);msg.textContent=e.message}
+ if(!photos.length)empty++
+ rows.push([name,'章名',tc(start),tc(start+96),96])
+ photos.forEach((p,i)=>{
+ let fig=document.createElement('figure'),img=new Image(),label=document.createElement('small')
+ img.alt='照片 '+(i+1);img.src=p.url;img.loading='eager'
+ img.onerror=()=>{if(fig.isConnected){save.disabled=true;statusBar.textContent='有照片無法預覽，請移除或轉檔。'}}
+ label.textContent=(i+1)+' · '+p.name;fig.append(img,label)
+ for(let [text,k] of [['←',-1],['→',1],['移除',0]]){
+ let b=document.createElement('button');b.textContent=text;b.disabled=i+k<0||i+k>=photos.length
+ b.onclick=()=>{if(!k){URL.revokeObjectURL(p.url);photos.splice(i,1)}else [photos[i],photos[i+k]]=[photos[i+k],photos[i]];draw()};fig.append(b)}
+ box.append(fig)
+ if(t[i]){let [a,b]=t[i];rows.push([name,p.name,tc(start+a),tc(start+b),b-a])}
+ })
+ total+=photos.length;start+=(s||0)*24
+ }
+ statusBar.textContent=errors.length?'請修正 '+errors.join('、'):total+' 張　／　'+start/24+' 秒　／　'+(start!==11520?'尚需調整 '+(480-start/24)+' 秒':empty?'尚有 '+empty+' 章未加入照片':'時間表已就緒')
+ save.disabled=!!errors.length||!!empty||start!==11520
+}
+save.onclick=()=>{if([...main.querySelectorAll('img')].some(i=>!i.complete||!i.naturalWidth)){statusBar.textContent='有照片尚未載入或無法預覽，請檢查後再試。';return}let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(csv).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='ET-timeline.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+draw()
+</script></html>
+

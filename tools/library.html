@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>夜班圖書員｜ET 原創互動提案</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; frame-src 'self' about:; form-action 'none'"><style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 45% 0,#294e62,#101f34 80%);color:#fff4dc;font:17px/1.65 system-ui;min-height:100vh}
+main{max-width:810px;padding:32px 5vw;margin:auto}header,footer{font-size:14px;color:#b9d3d4;letter-spacing:1px}header{display:flex;justify-content:space-between}
+h1{font:700 clamp(36px,7vw,58px) serif;letter-spacing:.08em;margin:24px 0 10px}svg{width:100%;display:block}article{background:#f9f1dc;color:#1b3440;padding:22px 6%;border-radius:5px 5px 24px 24px;box-shadow:0 8px #c6b68e}
+h2{font:700 23px/1.5 serif;margin:6px 0 15px}button{cursor:pointer;font:inherit;font-weight:650;border:1px solid #857858;border-radius:6px;background:transparent;color:inherit;width:100%;padding:10px;margin:4px 0;text-align:left}
+button:enabled:hover,button:focus-visible,#go{background:#205254;color:white}button:disabled{opacity:.55;cursor:auto}button.good:disabled{background:#d1e9ce;opacity:1}#note{margin:12px 0;color:#813d23}#go{text-align:center}footer{margin-top:30px}a{color:#ffdb97}small{letter-spacing:2px;color:#6a5235}
+
+html{overflow-wrap:anywhere} input,textarea,select{max-width:100%;min-width:0} @media(max-width:620px){body{padding:16px!important}input,select,button{font-size:16px!important}header{max-width:100%} h1{font-size:27px!important} main{min-width:0}}
+</style><main><header>ET　／　非官方概念試作<span id=score></span></header>
+<h1>夜班圖書員</h1>熄燈之前，把四封讀者來信送到對的數位書架。
+<svg viewBox="0 0 660 125" aria-hidden="true"><defs><g id="books"><path fill="#e4ae61" d="M0 0h23v75H0z"/><path fill="#bcd9cc" d="M25 12h17v63H25z"/><path fill="#d47456" d="M44 5h27v70H44z"/><path stroke="#284656" stroke-width="4" d="M4 12h15M4 20h15M49 61h17"/><path fill="#89acbc" d="M73 17l17-5 18 58-17 5z"/></g></defs>
+<circle cx="528" cy="51" r="37" fill="#ffe19d"/><path fill="#142e44" d="M0 118V77h142V40h62v40h61V63h92v32h59V55h46v42h96V77h102v41Z"/>
+<use href="#books" x="12" y="43"/><use href="#books" x="119" y="43"/><use href="#books" x="546" y="43"/>
+<path fill="#e2a95e" d="M275 117v-6h35V55h-43l28-38h34l27 38h-39v56h36v6z"/><path fill="#fff1b7" opacity=".2" d="M267 55h89l49 63H223z"/><path fill="#c48452" d="M0 118h660v7H0z"/></svg>
+<article><small id=page></small><h2 id=question tabindex="-1"></h2><div id=options></div><div id=note role=status></div><button id=go hidden>下一封</button></article>
+<footer>ET.工作坊　／　示範資料，僅供本機試用。關閉前請自行保留結果。</footer></main>
+<script>
+const data=[
+['我想用手機讀一本繁體中文小說，搭車也能看。','電子書區','先找電子書，挑選適合手機閱讀的版本。'],
+['想和孩子一起翻圖說故事，有哪一區專門收藏繪本？','親子繪本區','親子共讀時，可以從繪本的圖像開始說故事。'],
+['想查老街以前的模樣，哪裡有老照片和古文書？','數位典藏區','老照片與歷史文書能幫助你比對街區的變化。'],
+['今天想換個方式學習，有沒有專門看影片的地方？','視聽媒體區','視聽媒體能用聲音和影像帶你認識新主題。']]
+const el=id=>document.getElementById(id)
+let n,points,miss,order
+function start(){n=points=0;order=[2,0,3,1];show()}
+function show(){
+miss=false;el('go').hidden=true;el('note').textContent='';el('options').replaceChildren()
+el('score').textContent='首答命中 '+points+' / 4'
+el('page').textContent=n===4?'夜班結束':'來信 0'+(n+1)+'　／　04'
+el('question').textContent=n===4?'四封信全送達了！':data[order[n]][0]
+el('question').focus({preventScroll:true})
+if(n===4){el('note').textContent='第一次就找對 '+points+' 封。下次，換你到館方網站探索。';next('再值一次夜班',start);return}
+for(let j=0;j<4;j++){
+let k=j,b=document.createElement('button')
+b.textContent='0'+(j+1)+'　'+data[k][1]
+b.onclick=()=>{
+if(b.disabled)return
+b.disabled=true
+if(k!==order[n]){miss=true;el('note').textContent='再找找。'+data[k][2];return}
+if(!miss)points++
+el('score').textContent='首答命中 '+points+' / 4'
+for(let x of el('options').children)x.disabled=true
+b.className='good';el('note').textContent='✓ 送達！'+data[k][2]
+next(n===3?'查看夜班紀錄':'下一封',()=>{n++;show()})
+}
+el('options').append(b)
+}}
+function next(text,fn){let b=el('go');b.textContent=text;b.hidden=false;b.onclick=fn;b.focus({preventScroll:true})}
+start()
+</script></html>
+

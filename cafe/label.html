@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>緯盛｜詢價轉報價試作</title>
+<style>
+*{box-sizing:border-box}body{margin:3vw auto;padding:0 5%;max-width:980px;background:#f5f4ee;color:#142f43;font:16px/1.7 system-ui}header{border-top:7px solid #173751;padding:22px 0}header span{float:right;color:#e26133;letter-spacing:4px}h1{font-size:clamp(28px,5vw,44px);margin:8px 0}textarea,input,button{font:inherit;padding:10px;border:1px solid #ccc;border-radius:8px;width:100%;background:white;color:inherit}textarea{resize:vertical;font-size:15px}button{cursor:pointer;background:#193953;color:white;width:auto;margin:5px 0}button:disabled{opacity:.45}section{display:grid;grid-template-columns:1fr 1fr;gap:18px}article{background:white;border-radius:16px;padding:18px;min-width:0;overflow-wrap:anywhere}h2{font-size:18px;margin:0}i{float:right;width:40px;height:48px;background:#d09a59;border:2px dashed #865732;transform:rotate(10deg)}i.round{background:#fcd8a8;border-radius:50%;height:40px}label{display:block}small{display:block;margin-bottom:15px}output{color:#9e3818;display:block}b{font-size:22px;display:block;margin-top:14px}footer{font-size:14px;margin:25px 0;border-top:1px solid;padding:14px 0}details{margin-bottom:16px}summary{cursor:pointer}p{white-space:pre-line}@media(max-width:650px){section{grid-template-columns:1fr}}
+</style>
+<header><span>ET　/　02</span>緯盛　·　客服端非官方試作<h1>把詢價訊息整理成報價草稿</h1>貼入產生的完整文字。只在本機處理，不會寄出。</header>
+<details open><summary>01　原始詢價（虛構範例）</summary>
+<textarea rows="6" id="source" aria-label="原始詢價">緯盛您好，想詢問以下 2 款貼紙的印刷報價，共 750 張。
+
+第1款 蜜柑果醬瓶貼｜250 張
+正圓形・直徑 40 mm（KC40X40）
+銅版貼・霧膜
+用途：玻璃瓶
+稿件待確認
+
+第2款 咖啡豆袋標籤｜500 張
+矩形・50 × 80 mm（KA50X80）
+赤牛皮・無膜
+用途：牛皮紙袋
+稿件待確認
+
+取件：待確認
+
+麻煩提供各款價格、總金額、刀模費及運費（如有），也想確認製作天數，謝謝！</textarea>
+<button id="parse">核對並載入品項</button> <small>編輯原文將清空已填價格。僅接受試用頁的標準格式，每次最多 30 款。</small></details>
+<output id="err" aria-live="polite"></output>
+<div id="editor" hidden><h2 id="title"></h2>
+<small>02　請按款填寫整批印刷金額，非單張價格。每筆金額以新台幣整元輸入，免收項目請填 0。</small>
+<section id="items"></section><br><section><label>全單運費<input type=number id="ship" min=0></label><label>預估製作工作天<input type=number id="days" min=1></label></section>
+<b id="total"></b><textarea id="draft" readonly rows="8" aria-label="報價草稿"></textarea>
+<button id="copy" disabled>複製草稿</button><output id="note"></output></div>
+<footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer>
+<script>
+function parse(text){
+const blocks=text.trim().replace(/\r/g,'').split(/\n[ \t]*\n+/)
+const num='([1-9]\\d{0,7}|[1-9]\\d{0,2}(?:,\\d{3}){1,2})'
+const value=s=>Number(s.replaceAll(',',''))
+const head=blocks.shift().match(new RegExp('^緯盛您好，想詢問以下 '+num+' 款貼紙的印刷報價，共 '+num+' 張。$'))
+if(!head||value(head[1])>30)throw Error('請貼上完整的標準詢價訊息。')
+if(!/^麻煩提供[^\n]*謝謝！$/.test(blocks.pop()))throw Error('結尾格式有變動，請人工核對。')
+const pickup=blocks.pop()
+if(!/^取件：[^\n]+$/.test(pickup)||blocks.length!==value(head[1]))throw Error('取件資訊或款數不一致。')
+const rows=blocks.map((block,i)=>{
+const lines=block.split('\n')
+const m=lines.shift().match(new RegExp('^第'+(i+1)+'款 (.+)｜'+num+' 張$'))
+if(!m||lines.length!==4||!lines[0].includes('mm')||!lines[1].includes('・')||!/^用途：.+/.test(lines[2])||!lines[3].trim())throw Error('第 '+(i+1)+' 款格式不符，請核對尺寸、材質、用途與稿件。')
+return {name:m[1],count:value(m[2]),details:lines.join('\n')}
+})
+const sum=rows.reduce((a,r)=>a+r.count,0)
+if(sum!==value(head[2]))throw Error('各款合計 '+sum+' 張，與開頭不符，請先核對。')
+return {rows,sum,pickup}
+}
+function quote(data,values){
+if(values.length!==data.rows.length*2+2||values.some(v=>!/^\d{1,8}$/.test(v))||+values.at(-1)<1||+values.at(-1)>365)return null
+const n=values.map(Number),total=n.slice(0,-1).reduce((a,b)=>a+b,0)
+return {total,body:['您好，感謝您詢問貼紙印製。以下為初步估算，金額均為新台幣。',...data.rows.map((r,i)=>'第'+(i+1)+'款 '+r.name+'｜'+r.count+' 張｜'+r.details.split('\n').slice(0,2).join('／')+'｜印刷 '+n[i*2]+' 元、刀模 '+n[i*2+1]+' 元'),data.pickup+'，運費 '+n.at(-2)+' 元。','合計 '+total.toLocaleString('en-US')+' 元。預估製作 '+n.at(-1)+' 個工作天，未含配送。','稿件、刀模、稅額與製作起算日仍需雙方確認，謝謝。'].join('\n')}
+}
+const el=id=>document.getElementById(id)
+let data
+function clear(){data=null;el('editor').hidden=true;el('items').replaceChildren();el('draft').value='';el('copy').disabled=true;el('ship').value=el('days').value=el('err').textContent=el('note').textContent=''}
+function update(){
+if(!data)return
+const q=quote(data,[...document.querySelectorAll('#editor input')].map(i=>i.value))
+el('note').textContent='';el('copy').disabled=!q;el('draft').value=q?.body||''
+el('total').textContent=q?'NT$ '+q.total.toLocaleString('en-US'):'請補齊各款金額、運費與工作天數（1–365）'
+}
+function load(){
+clear()
+try{data=parse(el('source').value)}catch(e){el('err').textContent=e.message;return}
+el('editor').hidden=false;el('title').textContent=data.rows.length+' 款 · '+data.sum+' 張　'+data.pickup
+data.rows.forEach((r,i)=>{
+const card=document.createElement('article')
+card.innerHTML='<i></i><h2></h2><p></p><label>整批印刷費<input type=number min=0></label><label>刀模費<input type=number min=0></label>'
+card.querySelector('h2').textContent=(i+1)+'　'+r.name+' × '+r.count
+card.querySelector('p').textContent=r.details
+if(r.details.startsWith('正圓形'))card.querySelector('i').className='round'
+el('items').append(card)})
+update()
+}
+el('source').oninput=clear;el('parse').onclick=load;el('editor').oninput=update
+el('copy').onclick=async()=>{if(!el('draft').value)return;try{await navigator.clipboard.writeText(el('draft').value);el('note').textContent='已複製，請人工檢查後再使用。'}catch{el('draft').select();el('note').textContent='請手動複製已選取的文字。'}}
+load()
+</script></html>

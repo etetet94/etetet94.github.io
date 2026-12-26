@@ -1,0 +1,117 @@
+<!doctype html><html lang=zh-Hant><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>逐格｜課程交件總表</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1150px;padding:4vw;background:#111820;color:#eff2e8;font:16px/1.65 system-ui}header,footer{border-block:1px solid #415162;padding:12px 0;color:#b7c9d9;font-size:14px}h1{font-size:clamp(30px,5vw,56px);margin:24px 0 0}b{color:#c8f28c}p{color:#bbccdf}nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}button,select{font:inherit;color:inherit;background:#213141;border:1px solid #596b7f;border-radius:9px;padding:10px 14px;cursor:pointer}button:disabled{opacity:.48;cursor:default}#pick{background:#c8f28c;color:#17202b;font-weight:bold}aside{margin:26px 0;background:#202c39;border-radius:12px;padding:18px 22px;font-size:19px}section{overflow-x:auto}table{border-collapse:collapse;text-align:left;width:100%;min-width:640px}td,th{border-bottom:1px solid #354659;padding:13px 10px}td:first-child{overflow-wrap:anywhere;max-width:320px}td:last-child{color:#c8f28c}tr.warn td:last-child{color:#ffc68e}tr.bad td:last-child{color:#ff9f89}footer{margin-top:28px}summary{cursor:pointer;color:#abcbe7}details{max-width:340px;font-size:14px;white-space:pre-line}
+</style>
+<header>ET　/　POST PRODUCTION　　　TEAM EDITION　01</header>
+<h1><b>逐格</b>　課程交件總表</h1>
+<p>選取同一規格的字幕，先找出格式錯誤，再核對行長與時間軸。只在本機處理，不修改原檔。</p>
+<nav><select aria-label="檢查規格" id="mode"><option value="course">課程單行</option><option value="dual">雙語同屏</option><option value="plain">一般字幕</option></select><button id="pick">選擇多份 SRT</button><input id="files" type=file multiple accept=".srt" hidden><button id="demo">看三章範例</button><button id="out" disabled>匯出 CSV</button><button id="clear">清空</button></nav>
+<p id="rule"></p><aside aria-live="polite">等待檔案　／　每批最多 50 份，每份 2 MB 以內，限 UTF-8。</aside>
+<section><table><thead><tr><th>檔案與明細</th><th>段數</th><th>錯誤</th><th>提醒</th><th>處理建議</th></tr></thead><tbody></tbody></table></section>
+<p>CSV 包含檔名、段號、時間與檢查結果，不含對白。檔名若有個資，請先改名。重疊可能是刻意安排，仍需對照原片。</p>
+<footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer>
+<script>
+
+function audit(raw,rate=12,width=24,lower=null,course=false){
+ const data=[],issues=[]
+ let last=-1,cover=null
+ const fmt=/^(\d{2,}):([0-5]\d):([0-5]\d)[,.](\d{3})$/
+ function stamp(s){let m=fmt.exec(s);if(!m||m[1].length>4)return NaN;return ((+m[1]*60+ +m[2])*60+ +m[3])*1000+ +m[4]}
+ const count=s=>Array.from(s.replace(/<\/?(?:b|i|u|font)(?:\s[^>]*)?>/gi,'').replace(/\s/g,'')).length
+ const text=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')
+ for(let match of text.matchAll(/[^\n]+(?:\n(?![ \t]*\n)[^\n]+)*/g)){
+ let block=match[0];if(!block.trim())continue
+ let lines=block.split('\n'),id=data.length+1,num=/^\d+$/.test(lines[0].trim())?lines.shift().trim():''
+ let code=lines.shift().trim(),times=code.split(/\s*-->\s*/),a=stamp(times[0]),b=stamp(times[1])
+ let item={id,pos:match.index,len:block.length,code:'',body:lines.join('\n')};data.push(item)
+ let flag=(msg,error=false)=>issues.push({item,msg,error})
+ if(num!==String(id))flag('序號缺漏或不連續，另存時重新編號')
+ if(!item.body.trim())flag('缺少字幕內容',true)
+ if(lines.some(x=>x.includes('-->')))flag('內文含時間箭頭，請檢查段落間是否缺少空行',true)
+ if(times.length!==2||!Number.isFinite(a+b)){flag('時間碼格式錯誤，請使用 00:00:00,000 --> 00:00:02,000',true);continue}
+ item.code=times.map(s=>s.replace('.',',')).join(' --> ')
+ if(b<=a){flag('結束時間必須晚於開始',true);continue}
+ if(a<last)flag('起點順序倒置',true)
+ if(cover&&a<cover.b&&b>cover.a)flag('與第 '+cover.id+' 段重疊 '+(Math.min(b,cover.b)-Math.max(a,cover.a))+' 毫秒')
+ if(!cover||b>cover.b)cover={a,b,id};last=a
+ if(course){
+  if(lines.length!==1)flag('課程模式請核對單行排版')
+  if(/<\/?(?:b|i|u|font|s|span|br)\b[^>]*>|\{\\[^}]+\}/i.test(item.body))flag('發現樣式碼，請核對純文字交付規格')
+  for(const line of lines){
+   const plain=line.replace(/<\/?(?:b|i|u|font|s|span|br)\b[^>]*>|\{\\[^}]+\}/gi,'')
+   const units=Array.from(plain.normalize('NFC')).reduce((v,c)=>v+(/[\p{M}\u200d]/u.test(c)?0:/[\x00-\x7f\uff61-\uff9f]/u.test(c)?1:2),0)
+   if(units>30)flag('含空格約 '+units+' 個半形單位，請核對行長')
+  }
+  const speed=count(item.body)*1000/(b-a)
+  if(speed>rate)flag('閱讀速度 '+speed.toFixed(1)+' 字／秒')
+ }else if(lower){
+  if(lines.length!==2)flag('雙語模式預期兩行，請確認斷行與順序')
+  for(let i=0;i<Math.min(2,lines.length);i++){
+   const n=count(lines[i]),speed=n*1000/(b-a),label=i?'下行':'上行'
+   if(!n)flag(label+'無可見文字')
+   if(n>(i?lower.width:width))flag(label+'長度 '+n+' 字')
+   if(speed>(i?lower.rate:rate))flag(label+'閱讀速度 '+speed.toFixed(1)+' 字／秒')
+  }
+ }else{
+  if(lines.length>2)flag('超過兩行')
+  let longest=lines.reduce((m,l)=>Math.max(m,count(l)),0)
+  if(longest>width)flag('最長一行 '+longest+' 字')
+  let speed=count(item.body)*1000/(b-a)
+  if(speed>rate)flag('閱讀速度 '+speed.toFixed(1)+' 字／秒')
+ }
+ }
+ const errors=issues.filter(x=>x.error).length
+ return {data,issues,errors,srt:errors?'':data.map(x=>[x.id,x.code,x.body].join('\r\n').replace(/(?<!\r)\n/g,'\r\n')).join('\r\n\r\n')}
+}
+
+const rules={
+ course:['單行，含空格約 30 半形單位，檢查常見樣式碼，每秒 12 字。',12,24,null,true],
+ dual:['上行 16 字、每秒 12 字。下行 42 字、每秒 20 字。按位置區分，不判斷語種。',12,16,{width:42,rate:20},false],
+ plain:['至多兩行，每行 24 字，每秒 12 字。',12,24,null,false]
+}
+async function inspect(f,mode){
+ let issue=msg=>({name:f.name,n:0,errors:1,warn:0,status:'無法檢查',items:[[0,'','錯誤',msg]]})
+ if(!/\.srt$/i.test(f.name)||f.size>2000000)return issue('格式或大小不符')
+ let raw
+ try{raw=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())}catch{return issue('無法讀取 UTF-8')}
+ if(!raw.trim()||raw.includes('\0'))return issue('空白或非純文字檔')
+ if(raw.split('\n').length>50000)return issue('超過五萬行，請分檔')
+ let x=audit(raw,...rules[mode].slice(1))
+ return {name:f.name,n:x.data.length,errors:x.errors,warn:x.issues.length-x.errors,status:x.errors?'先修格式':x.issues.length?'人工複核':'未見規則問題',items:x.issues.map(i=>[i.item.id,i.item.code,i.error?'錯誤':'提醒',i.msg])}
+}
+function report(rows,mode){
+ const esc=v=>'"'+String(v).replace(/^([\s\uFEFF]*[=+@-])/,m=>"'"+m).replaceAll('"','""')+'"'
+ const data=[['序號','檔名','規格','字幕段數','錯誤數','提醒數','建議','段號','時間碼','類型','說明']]
+ rows.forEach((r,i)=>{for(let item of r.items.length?r.items:[['','','','']])data.push([i+1,r.name,mode,r.n,r.errors,r.warn,r.status,...item])})
+ return data.map(row=>row.map(esc).join(',')).join('\r\n')
+}
+const $=id=>document.querySelector(id),box=$('tbody'),stat=$('aside'),mode=$('#mode'),out=$('#out')
+let rows=[],run=0
+function reset(){
+ run++;rows=[];box.replaceChildren();out.disabled=true;$('#files').value=''
+ $('#rule').textContent=rules[mode.value][0];stat.textContent='每批最多 50 份，每份 2 MB 以內，限 UTF-8。切換規格需重新選檔。'
+}
+async function scan(files){
+ reset();let token=run
+ if(!files.length||files.length>50){stat.textContent='請選 1 至 50 份檔案';return}
+ for(let f of files){
+ stat.textContent='核對中　'+(rows.length+1)+' / '+files.length
+ let r=await inspect(f,mode.value)
+ if(token!==run)return
+ rows.push(r);let tr=box.insertRow();tr.className=r.errors?'bad':r.warn?'warn':''
+ for(let v of [r.name,r.n,r.errors,r.warn,r.status])tr.insertCell().textContent=v
+ if(r.items.length){
+ let det=document.createElement('details'),sum=document.createElement('summary')
+ sum.textContent='問題明細';det.append(sum,r.items.slice(0,50).map(a=>a.join('　')).join('\n')+(r.items.length>50?'\n完整內容見 CSV':''))
+ tr.cells[0].append(det)}
+ }
+ stat.textContent=rows.length+' 份　／　'+rows.filter(r=>r.errors).length+' 份有錯誤　／　'+rows.filter(r=>!r.errors&&r.warn).length+' 份待複核　／　'+rows.filter(r=>!r.errors&&!r.warn).length+' 份未見規則問題'
+ out.disabled=false
+}
+mode.onchange=reset;$('#clear').onclick=reset;$('#pick').onclick=()=>$('#files').click()
+$('#files').onchange=e=>scan(Array.from(e.target.files))
+const samples=['1\n00:00:00,000 --> 00:00:03,000\n把紙張對摺','1\n00:00:00,000 --> 00:00:03,000\n先固定左側\n再往右折','1\n00:00:03,000 --> 00:00:02,000\n沿著折線剪開']
+$('#demo').onclick=()=>scan(samples.map((s,i)=>new File([s],'範例第'+(i+1)+'章.srt')))
+out.onclick=()=>{if(out.disabled)return;const a=document.createElement('a');a.download='ET-course-review.csv';a.href=URL.createObjectURL(new Blob(['\uFEFF'+report(rows,mode.value)],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+reset()
+</script></html>

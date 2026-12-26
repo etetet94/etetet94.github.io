@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Just Volleyball ・ 繁中模組演出室</title>
+<style>
+*{box-sizing:border-box}
+:root{--hit:#9cecff;color-scheme:dark}
+body{background:#0a101e;color:#f5f8ff;font:15px "Microsoft JhengHei","PingFang TC",sans-serif;margin:0}
+button,select{font:inherit;cursor:pointer;color:inherit;border:0;background:none;padding:0;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #fff;outline-offset:4px}
+button:hover{color:var(--hit)}
+main{max-width:1640px;margin:auto;padding:0 4vw;min-height:100svh;display:flex;flex-direction:column}
+header,nav,.inline,.score,.track,footer,.bar{display:flex;align-items:center}
+header,footer,.bar,.inline{justify-content:space-between;gap:14px}
+header{min-height:clamp(72px,11vh,98px)}
+h1{display:flex;align-items:center;gap:13px;margin:0;font:bold italic clamp(21px,2.65vw,42px)/1 "Arial Black",Arial,sans-serif;letter-spacing:-.04em}
+h1 i{display:flex;gap:3px;transform:skew(-21deg)}
+h1 b{width:7px;height:27px;background:var(--hit)}
+h1 b:nth-child(2){opacity:.65}h1 b:nth-child(3){opacity:.33}
+nav{border:1px solid #445268;padding:3px;font-weight:bold}
+nav button{padding:8px 17px;color:#acbfdb}
+nav [aria-pressed=true]{background:#f2f7ff;color:#0b1827}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(288px,28%);background:#111b2e;border-top:2px solid #334762;flex:1}
+.stage{position:relative;min-height:530px;overflow:hidden;isolation:isolate}
+#court{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.score{justify-content:center;gap:12px;margin-top:34px;color:#dce9ff}
+.score strong{display:flex;gap:18px;padding:9px 25px;background:#086084;transform:skew(-14deg)}
+.score strong:last-child{background:#9e3435}
+.score em{font:italic 800 27px Arial,sans-serif}
+.score small{letter-spacing:.12em}
+#goal{position:absolute;inset:33% -8% auto;transform:rotate(-6deg);background:#111527ef;border-block:4px solid var(--hit);padding:23px;text-align:center;box-shadow:0 8px 26px #040d20ad}
+#goal b{display:block;font:italic 900 clamp(27px,4.1vw,74px) "Microsoft JhengHei",Arial;color:var(--hit)}
+#goal span{font-weight:bold;font-size:18px;letter-spacing:.09em}
+.transport{position:absolute;inset:auto 0 0;padding:70px 28px 23px;background:linear-gradient(transparent,#051122)}
+#prompt{font-size:clamp(19px,2vw,32px);font-weight:bold;margin:0 0 18px}
+.track{gap:14px}
+input{accent-color:var(--hit);min-width:0;flex:1;cursor:pointer}
+#play{font-weight:bold;display:inline-flex;gap:9px;align-items:center;background:var(--hit);color:#081627;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);padding:13px 22px}
+#play svg{width:15px;height:15px;fill:currentColor}
+output{font:600 13px Arial;color:#ddedff;width:36px;text-align:right}
+aside{padding:clamp(19px,2.1vw,38px);display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,3.5vh,33px)}
+h2,h3{margin:0}
+h2{font-size:23px}
+h3{font-size:15px;color:#ccd6e8;margin-bottom:12px}
+aside label{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
+aside input[type=checkbox]{margin:0;flex:none;width:19px;height:19px}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.themes button{display:flex;align-items:center;gap:9px;border:1px solid #364964;padding:11px;font-size:14px;color:#e9f1ff}
+.themes i{width:17px;height:10px;transform:skew(-26deg);background:var(--c)}
+.themes [aria-pressed=true],.themes button:hover{border-color:var(--c);color:var(--c);background:#192c43}
+.switches{display:grid;gap:18px}
+select{background:#091628;color:white;border:1px solid #455a74;padding:12px;width:100%}
+#lex{padding:13px 0;border-top:1px solid #415776;color:var(--hit);text-align:left;display:flex;justify-content:space-between;gap:5px}
+#lex span{font:20px/1 Arial}
+footer{min-height:65px;color:#a9b7ce;font-size:13px}
+dialog{width:min(590px,92vw);max-width:none;max-height:90svh;border:1px solid #446388;color:#e9f1ff;background:#101c33;padding:0 24px 20px}
+.bar{position:sticky;top:0;background:#101c33;padding:19px 0}
+.bar button{color:var(--hit);padding:9px}
+dialog::backdrop{background:#050912cb}
+table{width:100%;border-collapse:collapse;text-align:left;line-height:1.5}
+td,th{border-top:1px solid #344563;padding:11px 7px}
+td:first-child{color:#99c1e8;width:50%}
+@media(max-width:760px){
+ main{padding:0 12px}
+ header{min-height:64px;gap:8px}
+ h1{gap:8px;font-size:clamp(17px,5vw,24px)}
+ h1 b{height:20px;width:4px}
+ nav button{font-size:12px;padding:7px 9px}
+ .grid{display:block}.stage{min-height:0;height:clamp(315px,47svh,470px)}
+ .score{margin:18px 0 0;gap:6px}
+ .score strong{gap:8px;padding:7px 12px}
+ .score em{font-size:20px}.score small{font-size:11px}
+ .transport{padding:45px 15px 17px}#prompt{font-size:17px;margin-bottom:10px}
+ .track{gap:8px}#play{padding:11px 16px;font-size:14px}
+ aside{gap:16px;padding:18px}
+ .themes{grid-template-columns:repeat(4,1fr);gap:6px}
+ .themes button{justify-content:center;flex-direction:column;padding:8px 0;font-size:12px;gap:6px}
+ .themes i{width:25px;height:5px}
+ .switches{grid-template-columns:1fr 1fr;gap:10px;font-size:13px}
+ h2{font-size:20px}
+ .switches label{align-items:flex-start}
+ #lex{padding:12px 0 0}
+ footer{align-items:flex-start;flex-direction:column;gap:5px;min-height:0;font-size:12px;padding:12px 0}
+ td{font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1><i><b></b><b></b><b></b></i>JUST VOLLEYBALL</h1><nav aria-label="預覽語言"><button id="en" aria-pressed="false">EN</button><button id="zh" aria-pressed="true">繁中</button></nav></header>
+<div class="grid">
+<section class="stage" aria-label="球跡與得分演出預覽">
+<canvas id="court" aria-hidden="true"></canvas>
+<div class="score"><strong><em>A</em><em id="sa">23</em></strong><small id="match">比賽</small><strong><em id="sb">22</em><em>B</em></strong></div>
+<div id="goal" role="status" hidden><b></b><span></span></div>
+<div class="transport"><p id="prompt"></p>
+<div class="track"><button id="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 1L19 10L4 19Z"/></svg><span>預覽得分</span></button><input id="scrub" type="range" min="0" max="100" value="68" aria-label="回放進度"><output id="progress">68%</output></div></div>
+</section>
+<aside><h2>繁中模組演出室</h2>
+<div><h3>球跡主題</h3><div class="themes"></div></div>
+<div class="switches"><label>殺球強化軌跡<input id="trail" type="checkbox" checked></label><label>華麗得分記分板<input id="show" type="checkbox" checked></label></div>
+<div><label for="what"><h3>演出情境</h3></label><select id="what"><option>強攻得分</option><option>發球得分</option><option>攔網得分</option></select></div>
+<button id="lex">原模組詞條對照<span>↗</span></button>
+</aside>
+</div>
+<footer><span>社群繁中模組　／　公開互動重現</span><span>原模組共 1,620 組翻譯，本頁節錄 20 組。球場與演出為自製示意。</span></footer>
+</main>
+<dialog><div class="bar"><h2>原模組詞條節錄</h2><button id="close">關閉</button></div>
+<table><thead><tr><th>English</th><th>繁體中文</th></tr></thead><tbody></tbody></table></dialog>
+<script>
+const $=s=>document.querySelector(s)
+const words=[['game','比賽'],['jump and spike it over!','跳起來將球扣過網！'],['put it over the net','將球打過網'],['block in the air','在空中攔網'],['kill','扣球得分'],['service ace!','發球直接得分！'],['block','攔網'],['point!','得分！'],['game!','比賽結束！'],['freeplay','自由練習'],['go to freeplay','前往自由練習'],['serve','發球'],['set','舉球'],['bump','接球'],['dive','魚躍救球'],['jump as the set goes up','趁舉球上升時起跳'],['get to the serve before it lands','在發球落地前趕到球下'],['bump the serve to your teammate','接起發球，傳給隊友'],['find next match','尋找下一場比賽'],['save match replays','每場比賽結束後儲存重播']]
+$('tbody').innerHTML=words.map(([a,b])=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>').join('')
+const themes=['光環','星芒','漫畫','火焰','冰雪','雷電','終界粒子','附魔符文']
+const hues=['#96ebff','#ffd768','#fc8fc7','#ff8648','#a1e8ff','#cac2ff','#da86ff','#6ffedb']
+const canvas=$('#court'),c=canvas.getContext('2d'),scrub=$('#scrub'),reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let theme=5,lang=1,mode=0,w,h,request=0,t0=0,progress=.68,resumeAt=0
+function make(x,y,width,height,col){c.fillStyle=col;c.fillRect(x,y,width,height)}
+function line(x,y,a,b,col,wide=1){c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.strokeStyle=col;c.lineWidth=wide;c.stroke()}
+function ellipse(x,y,r,s,col,stroke=0,angle=0){
+ c.beginPath();c.ellipse(x,y,r,s,angle,0,Math.PI*2)
+ if(stroke){c.strokeStyle=col;c.lineWidth=stroke;c.stroke()}else{c.fillStyle=col;c.fill()}
+}
+function shine(x,y,r,col){
+ const g=c.createRadialGradient(x,y,0,x,y,r)
+ g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');make(x-r,y-r,r*2,r*2,g)
+}
+function volley(x,y,r,t){
+ c.save();c.translate(x,y);c.rotate(t*6.4)
+ ellipse(0,0,r,r,'#f1f5ff');c.clip()
+ for(let i=0;i<3;i++){
+  c.rotate(2*Math.PI/3)
+  c.beginPath();c.moveTo(-r*.08,-r*.08)
+  c.bezierCurveTo(-r*.26,-r*.75,r*.32,-r*.97,r*.75,-r)
+  c.lineTo(r*1.2,-r*.2)
+  c.bezierCurveTo(r*.5,-r*.67,r*.08,-r*.27,-r*.08,-r*.08)
+  c.fillStyle=i===1?'#2364db':'#ffcf30';c.fill()
+  c.beginPath();c.moveTo(0,0);c.bezierCurveTo(r*.45,-r*.56,r*.82,-r*.4,r*1.16,.24*r)
+  c.strokeStyle='#163e92';c.lineWidth=r*.18;c.stroke()
+ }
+ const g=c.createRadialGradient(-.34*r,-.42*r,0,0,0,r)
+ g.addColorStop(0,'#ffffffad');g.addColorStop(.44,'#ffffff00');g.addColorStop(1,'#0514518a')
+ make(-r,-r,2*r,2*r,g);c.restore()
+ ellipse(x,y,r,r,'#fff6',1.5)
+}
+function point(u){
+ const x=.09+.74*u
+ const y=mode===1?.53+.202*u-.88*u*(1-u):.432+.308*u-.52*u*(1-u)
+ if(mode===2&&u>.555)return [w*(.5-(u-.555)*.46),h*(.475+.118*(u-.555)+1.06*(u-.555)**2)]
+ return [w*x,h*y]
+}
+function draw(){
+ const hit=hues[theme],u=progress
+ const bg=c.createLinearGradient(0,0,0,h)
+ bg.addColorStop(0,'#050d22');bg.addColorStop(.64,'#173c6a');bg.addColorStop(1,'#215986')
+ make(0,0,w,h,bg)
+ for(let j=0;j<3;j++){
+  const y=h*(.26+.115*j)
+  make(0,y,w,3,'#34619c')
+  for(let k=0;k<44;k++){
+   const x=w*k/44
+   make(x,y-7,w/72,3,'#5291d4')
+   for(let n=0;n<5;n++)make(x+Math.sin(k+n*3.27)*6,y+5+n*h*.016,3,2,(k+n)%3?'#6195cc83':'#ffce9882')
+  }
+ }
+ for(let i=0;i<4;i++){
+  const x=(.1+.26*i)*w,y=h*.185
+  shine(x,y,w*.184,'#83bcff76')
+  for(let j=-2;j<=2;j++)make(x+j*w*.018,y,w*.013,4,'#d9f4ff')
+  c.fillStyle='#88cdff12';c.beginPath();c.moveTo(x,y);c.lineTo(x-w*.22,h*.635);c.lineTo(x+w*.19,h*.635);c.fill()
+ }
+ const poly=(color,...xy)=>{c.beginPath();for(const [x,y] of xy)c.lineTo(x*w,y*h);c.fillStyle=color;c.fill()}
+ make(0,h*.595,w,h*.42,'#137688')
+ poly('#b8654c',[.087,.64],[.913,.64],[1.09,.898],[-.09,.898])
+ for(let k of [0,.33,.667,1])line((.087+.826*k)*w,h*.64,(-.09+1.18*k)*w,h*.898,'#ffecdbce',2)
+ for(let k of [.64,.898])line(0,h*k,w,h*k,'#ffecdbdd',2)
+ const nw=w*.474,base=h*.59,ny=h*.416
+ for(let k=0;k<=18;k++)line(w*.026+nw*k/18,ny,w*.026+nw*k/18,base,'#eaf6ff41',1)
+ for(let i=0;i<=7;i++)line(.026*w,ny+(base-ny)*i/7,w*.5,ny+(base-ny)*i/7,'#eaf6ff51',1)
+ line(.026*w,ny,.5*w,ny,'#daddee',4)
+ line(.5*w,ny-10,.5*w,h*.738,'#192e62',13)
+ line(.5*w,ny-10,.5*w,h*.626,'#fa724a',6)
+ const [x,y]=point(u),r=Math.min(w*.084,h*.105)
+ ellipse(x,h*.775,r*.85,r*.154,'#13133680')
+ if($('#trail').checked){
+  c.save();c.globalCompositeOperation='lighter'
+  const phase=u*14
+  for(let j=1;j<=92;j++){
+   const f=j/93,z=Math.max(0,u-f*.58),[a,b]=point(z)
+   if(z<=0)break
+   const power=1-f,o=r*(.32+.91*power)
+   if(j%4===0)shine(a,b,o*1.6,hit+'19')
+   for(const side of [-1,1]){
+    const noise=Math.sin(j*18.14)*Math.sin(j*9.21)
+    const ofs=side*o*(.57+.24*Math.sin(j*.16+phase))+(theme===5?.14*o*noise:0)
+    if(j>1){
+     const [aa,bb]=point(Math.max(0,z-.58/93))
+     c.globalAlpha=power*.8
+     line(a,b+ofs,aa,bb+ofs+noise*o*(theme===5?.34:.062),hit,Math.max(1,r*.116*power))
+     c.globalAlpha=1
+    }
+    if(j%3===0){
+     const xx=a+side*noise*22,yy=b+side*o*(.83+Math.abs(noise)*1.13)
+     c.globalAlpha=power
+     if(theme===6||theme===7)make(xx,yy,5,5,hit)
+     else if(theme===1||theme===4){line(xx-4,yy,xx+4,yy,hit,2);line(xx,yy-4,xx,yy+4,hit,2)}
+     else ellipse(xx,yy,1.6+power,1.6+power,hit)
+     c.globalAlpha=1
+    }
+   }
+  }
+  shine(x,y,r*2.28,hit+'ae')
+  ellipse(x,y,r*1.35,r*1.35,hit+'65',1.5)
+  ellipse(x,y,r*1.06,r*1.06,hit,2)
+  c.restore()
+ }
+ volley(x,y,r,u)
+ const finish=u>.995
+ $('#sa').textContent=finish&&mode!==2?24:23
+ $('#sb').textContent=finish&&mode===2?23:22
+ $('#goal').hidden=!finish||!$('#show').checked
+ $('#goal b').textContent=words[4+mode][lang]
+ $('#goal span').textContent=(mode===2?'B':'A')+'　'+words[7][lang]+'　'+$('#sa').textContent+' / '+$('#sb').textContent
+ $('#match').textContent=words[0][lang]
+ $('#prompt').textContent=words[mode+1][lang]
+ $('#progress').textContent=Math.round(100*u)+'%'
+ scrub.value=100*u
+}
+function stop(pause=false){
+ cancelAnimationFrame(request);request=0
+ resumeAt=pause===true?progress:0
+ $('#play span').textContent=resumeAt?'繼續預覽':progress>=1?'重新預覽':'預覽得分'
+}
+function play(ms){
+ if(!t0)t0=ms-resumeAt*1530
+ progress=Math.min(1,(ms-t0)/1530)
+ draw()
+ if(progress===1)stop()
+ else request=requestAnimationFrame(play)
+}
+$('#play').onclick=()=>{
+ if(request){stop(true);return}
+ if(reduced.matches){progress=1;draw();stop();return}
+ t0=0;request=requestAnimationFrame(play);$('#play span').textContent='暫停'
+}
+scrub.oninput=()=>{progress=+scrub.value/100;stop();draw()}
+function choose(i){
+ theme=i;document.documentElement.style.setProperty('--hit',hues[i])
+ Array.from($('.themes').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+ if(progress===1)progress=.68
+ $('#trail').checked=true
+ stop();draw()
+}
+themes.forEach((name,i)=>{
+ const b=document.createElement('button')
+ b.style.setProperty('--c',hues[i]);b.innerHTML='<i></i>'+name
+ b.onclick=()=>choose(i);$('.themes').append(b)
+})
+$('#what').onchange=e=>{mode=e.target.selectedIndex;progress=.68;stop();draw()}
+for(const s of ['#trail','#show'])$(s).onchange=draw
+for(const [i,s] of ['#en','#zh'].entries())$(s).onclick=()=>{
+ lang=i;$('#en').setAttribute('aria-pressed',!i);$('#zh').setAttribute('aria-pressed',!!i);draw()
+}
+$('#lex').onclick=()=>{stop();$('dialog').showModal()}
+$('#close').onclick=()=>$('dialog').close()
+reduced.addEventListener('change',stop)
+function size(){
+ w=canvas.clientWidth;h=canvas.clientHeight
+ const d=Math.min(2,devicePixelRatio||1)
+ canvas.width=w*d;canvas.height=h*d;c.setTransform(d,0,0,d,0,0);draw()
+}
+size();choose(theme)
+window.addEventListener('resize',size)
+</script>
+</body>
+</html>

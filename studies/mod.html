@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>霧嶺哨站　遊戲伺服器模組演練</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffda92;--paper:#fff2cd;--line:#59455b}
+body{margin:0;background:#130f23;color:var(--paper);font:15px "Microsoft JhengHei","PingFang TC",sans-serif}
+main{width:min(1480px,93vw);margin:auto;min-height:100svh;display:flex;flex-direction:column}
+button{padding:0;color:inherit;font:inherit;cursor:pointer;background:transparent;border:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid #aaffde;outline-offset:3px}
+button:hover{color:#ffe2a4}
+button:disabled{cursor:default}
+header,.brand,footer,.row,.xp{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:22px 0}
+.brand{text-align:left;justify-content:flex-start;gap:14px}
+.brand svg{width:55px;height:54px}
+h1,h2,h3,p{margin:0}
+h1{font:600 clamp(23px,2.3vw,36px) serif;letter-spacing:.15em;color:var(--gold)}
+small{font-size:13px;color:#ccbcd8;letter-spacing:.09em}
+#reset{border:1px solid #9d7e72;padding:11px 16px;color:#ffdcab}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(306px,29%);border:1px solid #796077;flex:1}
+.scene{position:relative;min-height:550px;overflow:hidden}
+#isle{position:absolute;width:100%;height:100%;inset:0}
+#coords{position:absolute;top:21px;left:24px;background:#161125d9;border-left:3px solid var(--gold);padding:10px 16px;font:14px monospace;letter-spacing:.065em}
+#coords b{display:block;color:var(--gold);font:600 18px serif;margin:0 0 4px}
+.pin{position:absolute;transform:translate(-50%,-50%);font-weight:600;font-size:14px;padding:9px 13px;background:#140e21ed;border:1px solid #baa486;color:#ffefd6;white-space:nowrap;box-shadow:0 6px 16px #0803177d}
+.pin:after{content:"";position:absolute;bottom:-6px;left:calc(50% - 5px);width:9px;height:9px;transform:rotate(45deg);background:inherit;border-right:inherit;border-bottom:inherit}
+.pin[aria-pressed=true]{background:#ffdd90;color:#32253c}
+aside{padding:clamp(18px,2.2vw,39px);background:#231a31;border-left:1px solid #715875;display:grid;align-content:center;gap:21px}
+article{padding-top:18px;border-top:1px solid var(--line)}
+article:first-child{border-top:none;padding:0}
+h2{font:600 21px serif;letter-spacing:.085em;color:var(--gold)}
+h3{font-size:16px;color:#d9ccea}
+input{accent-color:#ffd27f}
+p{font-size:14px;line-height:1.7;color:#d1c3dc;margin-top:7px}
+.row b{font-size:13px;color:#88e7c3}
+#run,#update{display:block;padding:11px 12px;margin-top:12px;width:100%;background:#ffe0a2;color:#37233b;font-weight:bold}
+#update{background:none;border:1px solid #b89880;color:#ffdc9a}
+#run:hover{background:#ffebb8}
+#update:hover{background:#513a46}
+#run:disabled,#update:disabled{background:#443648;border-color:transparent;color:#d7c7df}
+progress{appearance:none;width:100%;height:10px;background:#130e21;border:none}
+progress::-webkit-progress-bar{background:#130e21}
+progress::-webkit-progress-value{background:#78dcc0}
+.xp{margin-top:13px;font-size:12px}
+.xp span{white-space:nowrap}
+#gain{margin-top:12px;color:#ffde9d;text-decoration:underline;text-underline-offset:4px;padding:7px 0}
+.log{position:absolute;inset:auto 20px 19px;padding:10px 12px;text-align:center;background:#171226bf;color:#f5e4ce;font-size:14px;line-height:1.7}
+footer{min-height:58px;color:#c0b3cb;font-size:13px;line-height:1.6}
+@media(max-width:780px){
+ header{padding:14px 0}.brand{gap:7px}.brand svg{width:36px;height:38px}.brand small{font-size:11px}
+ #reset{font-size:13px;padding:8px 10px}
+ .panel{display:block}.scene{height:clamp(360px,55svh,540px);min-height:0}
+ #coords{left:10px;top:10px;padding:7px 10px;font-size:12px}
+ #coords b{display:inline;font-size:14px;margin-right:10px}
+ .pin{font-size:12px;padding:8px 9px}
+ aside{border-left:none;gap:17px}
+ .log{inset:auto 8px 6px;padding:6px;font-size:12px}
+ footer{display:block;padding:10px 0;font-size:11px}footer span{display:block}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg viewBox="0 0 60 60" fill="none" stroke="#f6d496" stroke-width="2" aria-hidden="true"><path d="M30 3 55 17v26L30 57 5 43V17ZM5 43 20 23l9 12 7-10 19 18M19 47h22"/><path fill="#ffe3a2" d="m31 12 1 5 5 1-5 1-1 5-1-5-5-1 5-1Z"/></svg><div><h1>霧嶺哨站</h1><small>遊戲伺服器模組演練</small></div></div><button id="reset">重設示例</button></header>
+<div class="panel">
+<div class="scene">
+ <canvas id="isle" role="img" aria-label="浮島上有森林、礦場和發光的石門，選擇告示牌查看座標"></canvas>
+ <div id="coords" role="status"></div>
+ <div id="pins"></div>
+ <div class="log" id="log" role="status">點選島上的告示牌，切換目的地。</div>
+</div>
+<aside>
+<article><div class="row"><h2>星隙副本</h2><b id="state"></b></div>
+<p>通關可獲 45 點經驗。再次挑戰前需等待 15 秒。</p>
+<button id="run">模擬通關</button></article>
+<article><div class="row"><h3>裝備更新</h3><b id="level"></b></div>
+<p id="effect"></p><button id="update">更新裝備</button></article>
+<article><div class="row"><h3>採集技能</h3><b id="skill"></b></div>
+<div class="xp"><progress max="100"></progress><span id="points"></span></div>
+<p id="bonus"></p><button id="gain">練習採集</button></article>
+</aside>
+</div>
+<footer><span>公開互動重現　／　原創場景及示例規則</span><span>僅在這個頁面模擬，未連接任何伺服器。</span></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),canvas=$('#isle'),c=canvas.getContext('2d')
+let W,H,scale,seed,active=0,xp=32,level=1,until=0,timer
+const sites=[['森林哨站',-84,71,140,233,286],['星隙石門',16,87,-32,515,160],['晶石礦脈',102,55,209,575,381]]
+const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+function poly(col,...pts){c.fillStyle=col;c.beginPath();for(const [x,y] of pts)c.lineTo(x,y);c.closePath();c.fill()}
+function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function disc(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+function glow(x,y,r,col){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');disc(x,y,r,g)}
+function stone(x,y,r,h,top,lft,rgt){
+ const d=r*.51
+ poly(lft,[x-r,y],[x,y+d],[x,y+d+h],[x-r,y+h])
+ poly(rgt,[x+r,y],[x,y+d],[x,y+d+h],[x+r,y+h])
+ poly(top,[x-r,y],[x,y-d],[x+r,y],[x,y+d])
+}
+function fir(x,y,h){
+ stone(x,y-h*.36,h*.069,h*.36,'#ae7d66','#764e54','#4c3240')
+ for(let k=0;k<3;k++){
+  const w=h*(.29-k*.043),v=y-h*(.18+k*.205)
+  poly(['#1c7e63','#26946a','#57b978'][k],[x,v-h*.428],[x-w,v],[x,v+w*.52])
+  poly(['#154943','#1c6456','#287b68'][k],[x,v-h*.428],[x+w,v],[x,v+w*.52])
+ }
+}
+function lantern(x,y){
+ rect(x-2,y-38,4,39,'#452940');rect(x-6,y-46,12,17,'#643745')
+ rect(x-4,y-44,8,13,'#ffe591');glow(x,y-38,36,'#ffaf43aa')
+}
+function paint(){
+ seed=36
+ const grad=c.createLinearGradient(0,0,0,H)
+ grad.addColorStop(0,'#141531');grad.addColorStop(.62,'#634268');grad.addColorStop(1,'#21182e')
+ rect(0,0,W,H,grad)
+ for(let i=0;i<290;i++)disc(rand()*W,rand()*H,rand()*1.24,'#ffefdb8a')
+ c.save();c.translate(W/2,H/2);c.scale(scale,scale);c.translate(-400,-349)
+ glow(170,136,122,'#ffc78351');disc(170,136,48,'#ffddaa')
+ for(let j=0;j<2;j++){
+  const pts=[[-680,1660]]
+  for(let x=-680;x<1600;x+=51)pts.push([x,283+j*76-128*rand()])
+  poly(j?'#181730b0':'#3d3058b0',...pts,[1600,1660])
+ }
+ for(let k=0;k<19;k++){
+  const x=rand()*1024-120,y=190+rand()*375
+  if(x>79&&x<704)continue
+  stone(x,y,8+rand()*23,9+rand()*28,'#ac86a3','#61466b','#302240')
+ }
+ const objects=[]
+ for(let sum=0;sum<=16;sum++)for(let i=0;i<9;i++){
+  const j=sum-i
+  if(j<0||j>8||(i-4)**2+(j-4)**2>22)continue
+  const x=400+(i-j)*48,y=315+(sum-8)*25
+  const rocky=rand()<.11,water=i===4&&j>5
+  const path=i===3||j===4||i===5&&j<4
+  let alt=path||water?0:Math.floor(rand()*3)*7
+  const col=path?'#ba8b64':water?'#48ced6':rocky?'#8f9a85':['#569965','#63a761','#70ae6b'][Math.floor(rand()*3)]
+  stone(x,y-alt,50,72+alt+rand()*57,'#866274','#674750','#382b40')
+  stone(x,y-alt-11,50,18,col,path?'#8c5948':'#346859',path?'#6d4641':'#224948')
+  if(path)for(let t=0;t<3;t++)stone(x-21+t*21,y-alt-14+rand()*7,7+rand()*7,3,'#d7af83','#aa7959','#8a634d')
+  if(!water&&!path&&rand()<.63&&!(x>430&&x<630&&y<290))objects.push([x,y-alt,46+rand()*69])
+ }
+ for(let [x,y,h] of objects)fir(x,y-8,h)
+ for(let i=0;i<7;i++){
+  const x=326+i*14,y=490-i*7
+  rect(x,y,15,60+rand()*47,i%2?'#4dbccc':'#85dae4')
+  rect(x+4,y,3,50+rand()*37,'#cefff9aa')
+ }
+ for(let i=0;i<3;i++)stone(514,258+i*13,66+i*4,12,'#b798b8','#825b78','#574162')
+ glow(514,201,142,'#ae68ff99')
+ rect(469,176,90,80,'#a364ff');disc(514,176,45,'#a364ff')
+ for(let k=0;k<7;k++){
+  const x=514+Math.sin(k)*4,y=207
+  c.beginPath();c.ellipse(x,y,42-k*5,63-k*7,.06*k,0,Math.PI*2);c.fillStyle=['#edbcff','#c996ff','#8e5cf1','#7249d1','#5732ad','#492891','#32226f'][k];c.fill()
+ }
+ for(let s of [-1,1])for(let k=0;k<6;k++)stone(514+54*s,237-k*17,16,17,k%2?'#c1a1ca':'#b18cbd','#836284','#473457')
+ for(let k=-4;k<=4;k++)stone(514+13*k,112+k*k*2.15,15,17,'#d9badd','#946e9b','#624672')
+ for(let i=0;i<25;i++)disc(472+rand()*83,142+rand()*108,rand()*1.9,'#ffeeff')
+ for(let k=0;k<7;k++){
+  const x=525+rand()*102,y=420+rand()*31,h=30+rand()*45
+  poly('#8dffff',[x-12,y],[x-16,y-h],[x+4,y-h*.73],[x+5,y+7])
+  poly('#319fbf',[x+5,y+7],[x+4,y-h*.73],[x+18,y-h*.55],[x+14,y])
+  glow(x,y-h,26,'#82fff778')
+ }
+ for(let [x,y] of [[305,318],[438,287],[497,346],[256,409],[415,433],[596,289]])lantern(x,y)
+ for(let j=0;j<3;j++){
+  const [,,,x,y]=sites[j]
+  rect(x-4,y,8,40,'#4e3045')
+  if(j===active){glow(x,y+36,51,'#ffca5199');disc(x,y+32,6,'#ffefbd')}
+ }
+ c.restore()
+}
+sites.forEach(([label],i)=>{
+ const b=document.createElement('button');b.className='pin';b.textContent=label
+ b.onclick=()=>{activate(i);$('#log').textContent='座標牌已切換至'+label+'。'}
+ $('#pins').append(b)
+})
+function activate(i){
+ active=i
+ const [name,x,y,z]=sites[i]
+ $('#coords').innerHTML='<b>'+name+'</b>X '+x+'　Y '+y+'　Z '+z
+ Array.from($('#pins').children).forEach((b,k)=>{
+  b.setAttribute('aria-pressed',i===k)
+  b.style.left=W/2+(sites[k][4]-400)*scale+'px';b.style.top=H/2+(sites[k][5]-349)*scale+'px'
+ })
+ paint()
+}
+function size(){
+ W=canvas.clientWidth;H=canvas.clientHeight;scale=Math.min(W/762,H/620)
+ const d=Math.min(2,devicePixelRatio||1)
+ canvas.width=W*d;canvas.height=H*d;c.setTransform(d,0,0,d,0,0);activate(active)
+}
+function update(){
+ $('#level').textContent='晶鎬　+'+level;$('#skill').textContent='等級 '+(1+Math.floor(xp/100))
+ $('#effect').textContent='採集加成 +'+level*5+'　／　上限 +15'
+ $('#update').disabled=level===3;$('#update').textContent=level===3?'晶鎬已更新至最高階':'更新裝備至 +'+(level+1)
+ $('progress').value=xp%100;$('#points').textContent=(xp%100)+' / 100'
+ $('#bonus').textContent='每次獲得 '+(10+level*5)+' 點經驗，累積 100 點升級。'
+}
+function tick(){
+ const sec=Math.max(0,Math.ceil((until-performance.now())/1000))
+ $('#state').textContent=sec?'冷卻 '+sec+' 秒':'可進入'
+ $('#run').disabled=!!sec
+ $('#run').textContent=sec?'副本冷卻中':'模擬通關'
+ if(!sec)clearInterval(timer)
+}
+$('#run').onclick=()=>{
+ activate(1);xp+=45;until=performance.now()+15000
+ $('#log').textContent='星隙副本通關，採集經驗 +45。'
+ update();tick();timer=setInterval(tick,250)
+}
+$('#gain').onclick=()=>{activate(2);xp+=10+level*5;$('#log').textContent='取得晶石，採集經驗 +'+(10+level*5)+'。';update()}
+$('#update').onclick=()=>{activate(0);level++;$('#log').textContent='晶鎬更新完成。新的加成已套用至下一次採集。';update()}
+$('#reset').onclick=()=>{clearInterval(timer);xp=32;level=1;until=0;activate(0);tick();update();$('#log').textContent='所有示例已重設。'}
+window.addEventListener('resize',size);size();tick();update()
+</script>
+</body>
+</html>

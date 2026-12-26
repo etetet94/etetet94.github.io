@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>席間｜跨店預約與會員點數</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; frame-src 'self' about:; form-action 'none'"><style>
+*{box-sizing:border-box}body{max-width:980px;margin:auto;padding:4vw;background:#edf1f7;color:#182747;font:16px/1.65 system-ui}
+header{background:#15294f;color:white;padding:32px;border-radius:22px;position:relative;overflow:hidden}header:after{content:"";position:absolute;right:-70px;top:-80px;width:200px;height:200px;border-radius:100%;border:35px solid #bded9d;box-shadow:0 0 0 25px #678dcc,0 0 0 55px #345891}
+h1,small{position:relative;z-index:1;margin:0}small{letter-spacing:2px}section{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}article{background:white;border-radius:18px;padding:22px;min-width:0}
+button,select{font:inherit;border-radius:10px;padding:9px;border:1px solid #ccd7ec;background:white;color:inherit;cursor:pointer}select{width:100%;margin-bottom:12px}button:hover{background:#dcedff}button.primary{background:#bdec99;border:none;font-weight:bold}b{font-size:30px;display:block}h2{font-size:18px;margin:0 0 12px}p{margin:10px 0}output{display:block;margin-top:15px;color:#264d93}footer{font-size:14px;margin-top:20px}li{border-bottom:1px solid #e4e9f3;padding:10px 0}ol{padding-left:22px}li button{margin:4px;font-size:14px} @media(max-width:650px){section{grid-template-columns:1fr}header:after{opacity:.28}header{padding:22px}}
+
+html{overflow-wrap:anywhere} input,textarea,select{max-width:100%;min-width:0} @media(max-width:620px){body{padding:16px!important}input,select,button{font-size:16px!important}header{max-width:100%} h1{font-size:27px!important} main{min-width:0}}
+</style>
+<header><small>ET　/　門市營運試作　01</small><h1>席間 · 會員預約</h1></header>
+<p>情境示範｜先預約，再切換會員搶同一時段。每店每時段限一席，服務完成才扣 600 點。</p>
+<section><article><h2>今日預約</h2>
+<label>會員<select id="member"><option value="0">A01　會員甲</option><option value="1">B02　會員乙</option></select></label>
+<label>分店<select id="shop"><option>一店</option><option>二店</option></select></label>
+<label>時段<select id="slot"><option>13:00</option><option>14:00</option><option>15:00</option></select></label>
+<button id="book" class="primary">預約一席</button><output id="status" aria-live="polite"></output></article>
+<article><h2>會員點數</h2><b id="balance"></b><p id="available"></p><button id="top">模擬加值 600 點</button><hr><h2>本次操作紀錄</h2><div id="log"></div></article></section>
+<article><h2>全店預約明細</h2><ol id="list"></ol><button id="reset">重設示範</button></article>
+<footer>ET.工作坊　／　示範資料，僅供本機試用。關閉前請自行保留結果。</footer>
+<script>
+function model(){
+const balances=[1200,300],rows=[],logs=[],cost=600
+const free=m=>balances[m]-cost*rows.filter(r=>r.m===m&&r.state==='預約中').length
+function act(op,m,shop,time,id){
+const name=['A01','B02'][m]
+if(op==='加值'){balances[m]+=cost;logs.unshift(name+' 加值 +600');return '模擬加值完成'}
+if(op==='預約'){
+if(rows.some(r=>r.state!=='取消'&&r.time===time&&(r.shop===shop||r.m===m)))return '同店已滿或會員同時段已有預約。'
+if(free(m)<cost)return '可用點數不足，請先模擬加值。'
+rows.push({m,name,shop,time,state:'預約中'})
+logs.unshift(name+' '+shop+' '+time+' 保留 600');return '已保留 600 點，尚未扣點。'}
+const r=rows[id]
+if(!r||r.state!=='預約中'||!['完成','取消'].includes(op))return '無法重複處理。'
+r.state=op
+if(op==='完成')balances[r.m]-=cost
+logs.unshift(r.name+' '+r.shop+' '+r.time+(op==='完成'?' 扣除 600':' 釋放 600'))
+return r.name+' 已'+op
+}
+return {act,free,balances,rows,logs}
+}
+const el=k=>document.getElementById(k)
+let db=model()
+function render(msg=''){
+const m=+el('member').value
+el('balance').textContent=db.balances[m]+' 點'
+el('available').textContent='可用 '+db.free(m)+' 點 · 保留 '+(db.balances[m]-db.free(m))+' 點'
+el('status').textContent=msg
+el('log').textContent=db.logs.slice(0,4).join(' ／ ')||'尚無操作'
+el('list').replaceChildren()
+if(!db.rows.length)el('list').textContent='尚無預約'
+db.rows.forEach((r,i)=>{
+const li=document.createElement('li')
+li.textContent=[r.shop,r.time,r.name,r.state].join('　')
+if(r.state==='預約中')for(const op of ['完成','取消']){
+const b=document.createElement('button');b.textContent=op==='完成'?'完成並扣點':'取消'
+b.onclick=()=>render(db.act(op,r.m,r.shop,r.time,i));li.append(b)}
+el('list').append(li)})
+}
+el('member').onchange=()=>render()
+el('book').onclick=()=>render(db.act('預約',+el('member').value,el('shop').value,el('slot').value))
+el('top').onclick=()=>render(db.act('加值',+el('member').value))
+el('reset').onclick=()=>{db=model();render()}
+render()
+</script></html>

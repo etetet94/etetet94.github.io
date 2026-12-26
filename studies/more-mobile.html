@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>愛琴海岸 • 隨行菜單</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#133f4c;background:#e2eee9;font:16px/1.5 system-ui,sans-serif}
+button,select{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}button:hover{color:#af4724}
+main{display:grid;grid-template-columns:275px 500px;justify-content:center;gap:6vw;margin:auto;padding:4vh 3vw;align-items:center;min-height:100svh}
+h1,h2,p{margin:0}h1{font:700 44px/1.4 serif;letter-spacing:.15em;margin:7px 0 20px}
+aside>label,small{font:14px Georgia;letter-spacing:.14em}
+nav{border-top:1px solid #9bbab7;margin:25px 0}
+nav button,.row,#view{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:14px 0;border-bottom:1px solid #abc8c4}
+nav button[aria-pressed=true]{color:#9f4017;font-weight:800}
+i{font:italic 19px Georgia}em{margin-left:auto;font-style:normal}
+#view{border:0;font-size:14px}#view img{width:51px;box-shadow:2px 3px 9px #08383c27}
+article{background:#fffcf4;border-radius:26px;overflow:hidden;box-shadow:0 22px 48px #0e504320;touch-action:pan-y}
+header{position:relative}svg{width:100%;display:block}h2{position:absolute;top:16%;left:6%;font:700 29px serif}h2 small{display:block;margin-top:7px}
+#list{padding:4px 6% 12px;min-height:340px}.row{padding:10px 0;gap:8px;border-color:#e4dbca;font-weight:600}
+.row small{display:block;color:#4f6a70;font:13px/1.5 system-ui;letter-spacing:0}.row em{font:20px Georgia}.row i{font:20px/28px system-ui;text-align:center;width:30px;border:1px solid #bacfc8;border-radius:50%;flex-shrink:0}
+footer{background:#143f4b;display:flex;align-items:center;justify-content:space-between;color:white;padding:13px 6%}
+footer button{padding:8px 14px;border-radius:40px;background:#ffeecc;color:#143f4b;font-size:15px}
+p{font-size:14px;color:#416165}dialog{width:min(450px,95vw);border:none;border-radius:18px;color:inherit;padding:20px;background:#fffdf8}
+dialog::backdrop{background:#072632aa}dialog img{width:100%;display:block}dialog button:first-child{position:sticky;float:right;top:0;background:#143f4b;color:white;padding:8px 13px;border-radius:25px}
+select,#add{display:block;background:#e5eeeb;padding:10px;width:100%;margin:6px 0 12px;border-radius:7px}
+#add{background:#14404b;color:white}#tip{margin-top:14px}#body div{padding:14px 0;border-bottom:1px solid #ccc}#body div button{color:#9f4017;margin-left:12px}
+@media(max-width:890px){main{display:block;max-width:540px;padding:18px 12px}h1{font-size:23px;margin:2px 0 6px}aside>label,nav i,nav em,#view img{display:none}nav{display:flex;margin:10px 0}nav button{font-size:14px;justify-content:center;padding:10px 0}#view{position:absolute;top:11px;right:0;width:auto}aside{position:relative}h2{font-size:23px}article{border-radius:15px}.row{font-size:15px}footer{font-size:14px}footer button{padding:7px 11px}}
+@media(max-width:890px){#view{top:-9px}h2 small{margin-top:3px}}
+@media(max-width:365px){h2{font-size:21px;top:10%}h2 small{font-size:12px}footer{padding:12px 4%;font-size:13px}}
+</style>
+<main><aside><label>AEGEAN COAST</label><h1>愛琴海岸</h1><p>手機菜單試排　／　左右滑動翻頁<br>品項與價格為範例，僅供試選。</p><nav></nav><button id="view"><img src="../more/order.png" alt="">對照紙本原稿 ↗</button></aside>
+<article><header><svg viewBox="0 0 500 147" aria-hidden="true"><rect width="500" height="147" fill="#ffe7b8"/><circle cx="373" cy="68" r="49" fill="#ed8055"/><path fill="#84ac98" d="M192 112q47-41 100-22l39 18 169-67v85H192"/><path fill="#286f73" d="M3 97l111 6 105 11 30-5 88 2 163-13v53H0Z"/><path fill="#faf6dc" d="M415 98l-1-38 16-8 16 9v25h8V38h28v33h19v32Z"/><path fill="#194b65" d="M453 38q14-37 30 0zM423 99V82a6 6 0 0 1 12 0v17M463 52h9v11h-9"/><path d="M232 36q10-2 14 5 6-8 13-5m7-10q7-3 10 4 4-7 12-5M18 120h132m66 5h161m-40 12h121M178 135h70" stroke="#153c4d" stroke-width="2" fill="none"/><path fill="#fff8d9" d="M303 109h-40l40-47zm5-34 21 33h-21zM258 112h75l-15 7h-50z"/></svg><h2 id="title"></h2></header><section id="list"></section><footer><button id="prev" aria-label="上一頁">←</button><span id="pos"></span><button id="cart"></button><button id="next" aria-label="下一頁">→</button></footer></article></main>
+<dialog><button onclick="this.parentNode.close()">關閉</button><section id="body"></section></dialog>
+<script>
+const $=s=>document.querySelector(s),names=['愛套餐','愛義麵','愛火鍋','飲品加點'],en=['Set meals','Pasta','Hot pots','Drinks & extras'],drinks=['紅茶','綠茶','洛神','冬瓜'],data=[
+['微酸辣泰式椒麻雞|Thai chilli chicken|390','香酥起司厚豬排|Crispy pork cutlet with cheese|390','椒鹽香煎鮭魚|Pan-seared salmon|390','香辣川味牛肉或豬肉|Spicy Sichuan beef or pork|390','塔香三杯雞|Three-cup basil chicken|410','虱目魚肚|Milkfish belly|410','紅酒牛肉|Red wine beef|410'],
+['鮮蝦海鮮義大利麵|Seafood pasta|380','香草雞排義大利麵|Herb chicken pasta|380','紅醬歐式丸子義大利麵|Pork meatballs in tomato sauce|380','奶油白醬燻雞義大利麵|Creamy smoked chicken pasta|380'],
+['青青蔬菜鍋（全素）|Vegan vegetable pot|380','老情人綜合鍋|Mixed hot pot|380','泰式酸辣鍋|Thai hot and sour|390','香濃起司牛奶鍋|Creamy cheese and milk|390','南瓜遇見牛奶鍋|Pumpkin and milk|390','金湯酸辣鍋|Hot and sour golden broth|410','熱情火辣麻辣鍋|Fiery mala broth|410','南洋叻沙鍋|Laksa|410','養生黑蒜雞鍋|Black garlic chicken|450','養生原味香菇雞鍋|Shiitake chicken|450'],
+['白飯|Rice|20','冬粉|Glass noodles|20','豬肉片|Sliced pork|100','牛肉片|Sliced beef|100']];
+let page=0,basket=[],start;
+function show(p){
+ page=(p+4)%4;
+ $('nav').innerHTML=names.map((s,i)=>'<button aria-pressed="'+(i===page)+'" onclick="show('+i+');thisNav()"><i>0'+(i+1)+'</i>'+s+'<em>→</em></button>').join('');
+ $('#title').innerHTML=names[page]+'<small>'+en[page]+'</small>';
+ $('#pos').textContent='0'+(page+1)+' / 04';
+ $('#list').innerHTML=data[page].map((s,i)=>{let [n,e,v]=s.split('|');return '<button class="row" onclick="pick('+i+')"><span>'+n+'<small>'+e+'</small></span><em>'+v+'</em><i>＋</i></button>'}).join('')+'<p id="tip">'+['供餐 11–14 時、17–19 時。附湯、甜點、飲料。','附湯、甜點、飲料。前兩款可自選醬汁。','附白飯、飲料。可至下一頁選擇加點。','火鍋加點專區。隨餐可選紅茶、綠茶、洛神或冬瓜，換其他非酒類飲料可折 40 元。'][page]+'</p>';
+ $('#cart').textContent='試選清單 '+basket.length+'　$'+basket.reduce((a,b)=>a+b.v,0);
+}
+function thisNav(){$('nav [aria-pressed=true]').focus({preventScroll:true})}
+function pop(html){$('#body').innerHTML=html;if(!$('dialog').open)$('dialog').showModal()}
+function pick(i){
+ const [n,e,v]=data[page][i].split('|'),options=[];
+ if(page===1&&i<2)options.push(['醬汁','紅醬','青醬','白醬']);
+ if(page===0&&i===3||page===2&&i>0&&i<8)options.push(['肉類','豬肉','牛肉']);
+ if(page<3)options.push(['飲料',...drinks]);
+ pop('<h3>'+n+'</h3>'+options.map(([label,...opts])=>'<label>'+label+'<select>'+opts.map(x=>'<option>'+x+'</option>').join('')+'</select></label>').join('')+'<button id="add">加入試選　$'+v+'</button><p>僅保留在本頁，不送出訂單。</p>');
+ $('#add').onclick=()=>{basket.push({name:n+' '+[...document.querySelectorAll('select')].map(x=>x.value).join('／'),v:+v});$('dialog').close();show(page);$('#cart').focus({preventScroll:true})}
+}
+function cart(){pop('<h3>試選清單</h3>'+(basket.map((x,i)=>'<div>'+x.name+'　$'+x.v+'<button onclick="basket.splice('+i+',1);show(page);cart()">移除</button></div>').join('')||'尚未選餐')+'<h3>小計　NT$ '+basket.reduce((a,b)=>a+b.v,0)+'</h3><p>展示用清單，不送出訂單。</p>')}
+$('#cart').onclick=cart;
+$('#view').onclick=()=>pop('<h3>主餐勾選表</h3><img src="../more/order.png" alt="雙語紙本菜單">');
+function turn(d){show(page+d);if($('article').getBoundingClientRect().top<0)$('aside').scrollIntoView()}
+$('#prev').onclick=()=>turn(-1);$('#next').onclick=()=>turn(1);
+$('article').ontouchstart=e=>start=e.touches[0];
+$('article').ontouchend=e=>{const t=e.changedTouches[0],dx=t.clientX-start.clientX;if(Math.abs(dx)>Math.max(50,Math.abs(t.clientY-start.clientY)))turn(dx<0?1:-1)};
+document.onkeydown=e=>{if(!$('dialog').open&&['ArrowLeft','ArrowRight'].includes(e.key))turn(e.key==='ArrowRight'?1:-1)};show(0)
+</script></html>

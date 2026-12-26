@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';media-src blob:"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>交片簿｜趣開課流程試作</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1160px;padding:3%;font:17px/1.6 system-ui,sans-serif;color:#183944;background:#f7f8f3}header,footer,nav,.summary,.line{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}header,footer{padding:12px 0;font-size:15px;border-block:1px solid #8b9e9f}h1{font-size:clamp(28px,4vw,45px);margin:22px 0 4px}h2{font-size:21px;margin:15px 0 5px}p{margin:6px 0 16px}button,select{font:inherit;color:inherit;border:1px solid #60777a;background:white;border-radius:6px;cursor:pointer;min-height:44px;padding:8px 12px;max-width:100%}button:enabled:hover{background:#dbf0e6}button:disabled{cursor:default;color:#667479;background:#ecefeb}button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #b34812;outline-offset:3px}#pick{background:#006659;color:white}#pick:hover{background:#004b43}.summary{background:#103d45;color:#f9fffa;padding:20px;margin:20px 0}.summary b{display:block;color:#aeffda;font-size:25px}article{display:grid;grid-template-columns:2fr 1fr 1.5fr 1fr;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid #9aada9}article div{min-width:0;overflow-wrap:anywhere}small{display:block;font-size:14px}article button{font-size:15px;padding:6px}#ledger{padding-left:25px;overflow-wrap:anywhere}#msg{color:#8d3410}#bar{display:flex;gap:4px;margin-top:14px}#bar span{height:8px;flex:1;background:#aebdb8}#bar .ready{background:#007769}a{color:#006256}summary{cursor:pointer;font-weight:bold}details{margin:18px 0}footer{margin-top:24px;overflow-wrap:anywhere}.group{display:flex;gap:6px;flex-wrap:wrap}#list b{color:#225f58}
+@media(max-width:740px){body{padding:16px}article{grid-template-columns:1fr auto;gap:10px}.summary{display:block}.summary b{display:inline;margin-left:10px}.summary div{margin:10px 0}article select{font-size:16px}.group{justify-content:flex-start}article .group{flex-direction:column}nav button{font-size:16px}}
+@media print{button,nav,details{display:none}.summary,.summary b{background:white;color:#103d45}article{break-inside:avoid}}
+</style>
+<header><b>交片簿　／　Teaches 趣開課流程試作</b><span>非官方 · 離線操作</span></header>
+<main><h1>哪一版，可以交給字幕組？</h1><p>先確認各單元完稿，再核對總片長。換片後，該單元必須重新確認。</p>
+<nav><div class=group><button id=pick>加入本機影片</button><button id=demo>還原範例</button><button id=clear>清空</button></div><button id=export>匯出交接表</button></nav>
+<input hidden id=files type=file accept="video/mp4,video/webm" multiple>
+<div id=msg role=alert></div>
+<div class=summary role=status><div>已確認完稿<b id=count></b></div><div>完稿總長<b id=total></b></div><div>合計進位<b id=mins></b></div><div>含稅試算<b id=cost></b></div></div>
+<div class=line><h2>單元與送審版本</h2><span id=ready></span></div>
+<div id=bar aria-hidden=true></div><div id=list></div>
+<p id=hint></p>
+<details open><summary>怎麼算？</summary>
+<p id=calc></p><p>按模擬總分鐘數試算，每分鐘 40 元，另計 5% 營業稅。假設同批完稿合計後進位，不代表正式報價。畫面片長向下顯示至毫秒，計費依瀏覽器讀取值，邊界請核實。</p></details>
+<h2>本次交接異動</h2><ol id=ledger></ol>
+<details><summary>使用限制與資料處理</summary><p>限 50 個單元。先清空示例再加入 MP4 或 WebM，每支片對應一單元。完稿後才可標記字幕製作與老師校稿。定稿待上傳僅是記錄，工具不會上傳影片或字幕。換片不搬移字幕。重新整理將清空資料，請先匯出 CSV。交接表含檔名及異動紀錄。</p></details></main>
+<footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer>
+<script>
+const $=id=>document.getElementById(id),labels=['初剪待確認','影片已完稿','字幕製作中','老師校稿中','定稿待上傳']
+let units=[],events=[],next=1,example=true,target=null,busy=false
+const pad=x=>String(x).padStart(2,'0')
+function clock(us){let t=Math.floor(us/1000);return [Math.floor(t/3600000),Math.floor(t/60000)%60,Math.floor(t/1000)%60].map(pad).join(':')+'.'+String(t%1000).padStart(3,'0')}
+function elem(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
+function note(t){events.push(t);$('ledger').prepend(elem('li',t))}
+function add(name,us,step=0){units.push({id:next++,version:1,name,us,step})}
+function stats(){
+ const done=units.filter(u=>u.step>=1),us=done.reduce((s,u)=>s+u.us,0),mins=Math.ceil(us/60000000)
+ return {n:done.length,us,mins,price:(mins*4200/100).toFixed(2),single:done.reduce((s,u)=>s+Math.ceil(u.us/60000000),0)}
+}
+function render(){
+ const t=stats()
+ $('count').textContent=t.n+' / '+units.length
+ $('total').textContent=clock(t.us);$('mins').textContent=t.mins+' 分';$('cost').textContent='NT$ '+t.price
+ $('calc').textContent=t.n?'本批 '+t.mins+' 分 × 40 × 1.05。若每支分開進位則為 '+t.single+' 分，差 '+(t.single-t.mins)+' 分。':'尚無完稿影片。'
+ $('hint').textContent=(example?'示例資料。':'')+(units.length-t.n)+' 支初剪片尚未計入。'
+ $('ready').textContent=units.filter(u=>u.step===4).length+' 支待上傳'
+ $('list').replaceChildren();$('bar').replaceChildren()
+ for(const u of units){
+ const a=elem('article',''),id='單元 '+pad(u.id),x=elem('div',''),sel=elem('select','')
+ x.append(elem('b',id+' · V'+u.version),elem('small',u.name))
+ const bar=elem('span','');if(u.step===4)bar.className='ready';$('bar').append(bar)
+ labels.forEach((l,i)=>{const o=new Option(l,i);o.disabled=i>u.step+1;sel.add(o)})
+ sel.value=u.step;sel.setAttribute('aria-label',id+' 階段');sel.id='step'+u.id
+ sel.onchange=()=>{const n=+sel.value;note(id+' V'+u.version+'　'+labels[u.step]+' → '+labels[n]);u.step=n;render();$('step'+u.id).focus()}
+ const group=elem('div','');group.className='group'
+ const btn=elem('button',example?'試換片':'換片'),del=elem('button','移除')
+ btn.setAttribute('aria-label',id+' 換片');del.setAttribute('aria-label',id+' 移除')
+ btn.onclick=()=>{if(example)replace(u,'範例修訂版-'+u.id+'-'+(u.version+1)+'.mp4',u.us+3000000);else choose(u)}
+ del.onclick=()=>{if(!confirm('移除'+id+'？'))return;units=units.filter(x=>x!==u);note(id+' 移除 '+u.name);render()}
+ group.append(btn,del);a.append(x,elem('div',clock(u.us)),sel,group);$('list').append(a)
+ }
+ $('export').disabled=!units.length
+}
+function replace(u,name,us){
+ note('單元 '+pad(u.id)+' V'+u.version+' '+u.name+'（'+labels[u.step]+'）→ V'+(u.version+1)+' '+name+'，舊狀態撤回。')
+ u.name=name;u.us=us;u.version++;u.step=0;render();$('step'+u.id).focus()
+}
+function start(demo){
+ units=[];events=[];next=1;example=demo;$('ledger').replaceChildren();$('msg').textContent=''
+ if(demo){add('01_認識光線.mp4',305000000,3);add('02_鏡頭示範.mp4',410000000,1);add('03_練習講解.mp4',282000000,0)}
+ render()
+}
+function choose(u){target=u;$('files').multiple=!u;$('files').value='';$('files').click()}
+$('pick').onclick=()=>choose(null)
+$('clear').onclick=()=>{if(!units.length||confirm('清空所有資料？未匯出的紀錄會消失。'))start(false)}
+$('demo').onclick=()=>{if(!units.length||confirm('以範例取代現有資料？'))start(true)}
+function read(file){
+ return new Promise((resolve,reject)=>{
+ const v=document.createElement('video'),url=URL.createObjectURL(file),timer=setTimeout(()=>finish(0),12000)
+ function finish(us){clearTimeout(timer);v.onerror=v.onloadedmetadata=null;URL.revokeObjectURL(url);if(!Number.isSafeInteger(us)||us<=0||us>86400000000)reject(Error('無法讀取或超過 24 小時：'+file.name));else resolve(us)}
+ v.onloadedmetadata=()=>finish(v.videoWidth?Math.round(v.duration*1000000):0);v.onerror=()=>finish(0);v.preload='metadata';v.src=url
+ })
+}
+$('files').onchange=async()=>{
+ const files=Array.from($('files').files)
+ if(!files.length||busy)return
+ busy=true;$('msg').textContent='正在讀取本機影片長度…'
+ document.querySelectorAll('button,select').forEach(x=>x.disabled=true)
+ try{
+ const prior=example?[]:units.filter(u=>u!==target)
+ if(prior.length+files.length>50)throw Error('最多 50 個單元。')
+ const names=[...prior.map(u=>u.name),...files.map(f=>f.name)].map(s=>s.toLowerCase())
+ if(new Set(names).size!==names.length)throw Error('檔名重複，請改用換片功能。')
+ const data=[]
+ for(const f of files)data.push([f.name,await read(f)])
+ if(example)start(false)
+ if(target)replace(target,...data[0]);else for(const row of data){add(...row);note('新增單元 '+pad(next-1)+' '+row[0])}
+ $('msg').textContent=''
+ }catch(e){$('msg').textContent=e.message}
+ finally{busy=false;document.querySelectorAll('button,select').forEach(x=>x.disabled=false);render()}
+}
+$('export').onclick=()=>{
+ const t=stats(),rows=[['單元','版次','檔名','片長','階段','計費納入'],...units.map(u=>[u.id,u.version,u.name,clock(u.us),labels[u.step],u.step?'是':'否']),['合計進位分鐘',t.mins,'含稅試算',t.price],['紀錄'],...events.map(x=>[x])]
+ const cell=x=>{let s=String(x);if(/^[\s\u0000-\u001f]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
+ const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
+ const a=document.createElement('a');a.href=url;a.download='交片簿.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+start(true)
+</script></html>

@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>拍攝與直播邀約｜試作節錄</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1000px;padding:4vw;background:#f3e4de;color:#562f39;font:15px 'Microsoft JhengHei',sans-serif}header{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.13em;margin-bottom:22px}main{display:grid;grid-template-columns:1fr 1fr;background:#fffaf1;box-shadow:0 14px 36px #632d3314}form,article{padding:clamp(22px,4vw,55px)}h1{font:normal clamp(23px,3vw,34px) serif;margin:10px 0 20px}label{display:block;margin:14px 0 4px;font-size:13px}select,button{background:none;color:inherit;border:1px solid #c9aea5;padding:12px;width:100%;font:inherit;cursor:pointer;border-radius:0}button{background:#803e52;color:white;margin-top:20px;border:0}button:hover{background:#682538}article{text-align:center;border-left:1px dashed #d9bcae;background:repeating-linear-gradient(90deg,#fbf2e7 0 8px,#fdf6eb 8px 17px);display:grid;align-items:center}section{background:#fffaf1;border:1px solid #c0938a;outline:1px solid #c0938a;outline-offset:4px;padding:20px 13px}svg{width:92px}i{display:block;font:italic 36px Georgia;color:#934859}p{line-height:2.1}output{font-size:13px;line-height:1.8}small{letter-spacing:.15em}h2{font-size:19px;font-weight:normal;letter-spacing:.18em}@media(max-width:645px){main{display:block}article{border-left:0;border-top:1px dashed #d9bcae}header{margin-bottom:12px}section{padding:14px}svg{width:54px}i{font-size:25px}p,h2{margin:8px 0}select{padding:9px}label{margin:9px 0 4px}}
+</style><header><span>拍攝與直播邀約</span><span>試作節錄</span></header>
+<main><form><small>01　/　BRIEF</small><h1>一起做什麼？</h1>
+<label for="job">合作方式</label><select id="job"><option>平面拍攝</option><option>直播合作</option></select>
+<label for="scene">拍攝場景</label><select id="scene"></select>
+<label for="slot">希望安排的時段</label><select id="slot"><option>平日上午</option><option>平日下午</option><option>週末上午</option><option>週末下午</option><option>另約時間</option></select>
+<label for="use">內容使用範圍</label><select id="use"><option>品牌社群貼文</option><option>官方購物網站</option><option>廣告投放另議</option></select>
+<button type="button">產生邀約文字</button></form>
+<article><section aria-live="polite"><svg viewBox="0 0 110 55" fill="none" stroke="#943952" stroke-width="2"><path d="M55 26C-21 49 15-32 55 26C101-32 123 49 55 26C48 20 47 33 55 31C65 33 61 19 55 26M51 30Q27 63 5 43M58 30Q80 58 104 44M54 26Q21 19 25 27M55 26Q96 16 90 26"/></svg>
+<i>Invitation</i><h2></h2><p></p><output></output></section></article></main>
+<script>
+const find=s=>document.querySelector(s),job=find('#job'),scene=find('#scene'),slot=find('#slot'),use=find('#use');
+function options(){scene.replaceChildren();(job.selectedIndex?['新品介紹','穿搭分享','品牌訪談']:['棚內拍攝','戶外取景','室內實景']).forEach(t=>scene.add(new Option(t)));render()}
+function render(done=false){find('h2').textContent=job.value;find('p').textContent=done?'您好，想邀請您參與'+job.value+'，主題為「'+scene.value+'」。希望安排在'+slot.value+'，使用範圍為「'+use.value+'」。請問您方便聊聊檔期與報價嗎？謝謝！':scene.value+'　✧　'+slot.value+' ／ '+use.value;find('output').textContent=done?'已產生草稿，僅供預覽，未送出。':'僅預覽，不會送出或保留資料。';find('button').textContent=done?'返回摘要':'產生邀約文字';find('button').onclick=()=>render(!done)}
+job.onchange=options;[scene,slot,use].forEach(e=>e.onchange=()=>render());options()
+</script></html>

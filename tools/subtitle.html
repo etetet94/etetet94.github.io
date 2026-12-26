@@ -1,0 +1,110 @@
+<!doctype html><html lang=zh-Hant><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'"><title>逐格｜SRT 字幕校對</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1280px;padding:3vw;background:#151b23;color:#f1f1e8;font:16px/1.65 system-ui}header,footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:#a3b6c6;border-block:1px solid #394752;padding:14px 0;font-size:14px}b,h1 span{color:#c8f28c}h1{font-size:clamp(27px,4vw,52px);margin:22px 0 0;letter-spacing:1px}p{color:#b5c4d1;margin-top:4px}main{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:22px 0}textarea,input,button,.file{background:#202b37;color:inherit;accent-color:#c8f28c;font:inherit;border:1px solid #465461;border-radius:9px;padding:9px 13px}button,.file{cursor:pointer}button:hover,.file:hover{border-color:#c8f28c}button:disabled{opacity:.4;cursor:default}input{width:82px}textarea{width:100%;font:15px/1.75 Consolas,monospace;resize:vertical;height:440px;background:#10161d;tab-size:3}nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}#save{background:#c8f28c;color:#15251e;font-weight:bold}h2{font-size:16px;font-weight:500;color:#b7c6d3}article{height:440px;overflow:auto}article button{width:100%;margin:0 0 9px;text-align:left;border-left:4px solid #ffc37d;overflow-wrap:anywhere;white-space:pre-wrap}article button.err{border-color:#ff887e}aside{border-radius:10px;padding:12px 18px;background:#283443;margin:18px 0}small{color:#ffc37d}footer{margin-top:24px}section{min-width:0}@media(max-width:760px){main{grid-template-columns:1fr;gap:0}textarea,article{height:300px}body{padding:5vw}}
+
+html{overflow-wrap:anywhere} input,textarea,select{max-width:100%;min-width:0} @media(max-width:620px){body{padding:16px!important}input,select,button{font-size:16px!important}header{max-width:100%} h1{font-size:27px!important} main{min-width:0}}
+</style>
+<header><b>ET　/　POST PRODUCTION　01</b>OFFLINE　·　SRT　·　UTF-8</header>
+<h1><span>逐格</span>　字幕校對室</h1><p>在本機開啟字幕，點右側問題跳到原文。紅色為格式或時間錯誤，橘色為人工複核提醒。</p>
+<nav><button id="open">開啟 SRT</button><input type=file id="file" accept=".srt,.txt" hidden><button id="sample">載入範例</button><label>每秒字數上限 <input type=number min=1 max=100 step=1 value=12 id="limit"></label><label>單行字數上限 <input type=number min=1 max=200 step=1 value=24 id="width"></label></nav>
+<p><label><input style="width:auto" type="checkbox" id="dual"> 雙語同屏，按上下行分開計算</label></p>
+<p><label><input style="width:auto" type="checkbox" id="course"> 課程單行模式</label>　以 30 個半形單位為提醒線，行長含空格，另查常見樣式碼。啟用後取代單行字數設定。</p>
+<div id="second" hidden><nav><label>下行每秒上限 <input type=number min=1 max=100 value=20 id="lowerRate"></label><label>下行字數上限 <input type=number min=1 max=200 value=42 id="lowerWidth"></label></nav><p>上行沿用最上方兩個設定。每段預期兩行，請先確認語言順序。字數不含空格，不會自動辨識語言。</p></div>
+<aside aria-live="polite"></aside>
+<main><section><h2>01　字幕原文　／　可直接編輯</h2><textarea spellcheck=false aria-label="字幕原文"></textarea></section><section><h2>02　問題定位　／　依原文段落排序</h2><article></article></section></main>
+<nav><button id="save">另存連號 SRT</button><button id="report">匯出檢查報告</button><small role=status></small></nav>
+<p>另存時只整理序號、換行和時間碼格式，保留原文與起訖時間。一般字數與字速略過空白及基礎格式標籤。課程行長另以半形單位估算，特殊符號仍需人工複核。報告不含對白。</p>
+<footer>ET.工作坊　／　示範資料，僅供本機試用。關閉前請自行保留結果。</footer>
+<script>
+function audit(raw,rate=12,width=24,lower=null,course=false){
+ const data=[],issues=[]
+ let last=-1,cover=null
+ const fmt=/^(\d{2,}):([0-5]\d):([0-5]\d)[,.](\d{3})$/
+ function stamp(s){let m=fmt.exec(s);if(!m||m[1].length>4)return NaN;return ((+m[1]*60+ +m[2])*60+ +m[3])*1000+ +m[4]}
+ const count=s=>Array.from(s.replace(/<\/?(?:b|i|u|font)(?:\s[^>]*)?>/gi,'').replace(/\s/g,'')).length
+ const text=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')
+ for(let match of text.matchAll(/[^\n]+(?:\n(?![ \t]*\n)[^\n]+)*/g)){
+ let block=match[0];if(!block.trim())continue
+ let lines=block.split('\n'),id=data.length+1,num=/^\d+$/.test(lines[0].trim())?lines.shift().trim():''
+ let code=(lines.shift()||'').trim(),times=code.split(/\s*-->\s*/),a=stamp(times[0]),b=stamp(times[1])
+ let item={id,pos:match.index,len:block.length,code:'',body:lines.join('\n')};data.push(item)
+ let flag=(msg,error=false)=>issues.push({item,msg,error})
+ if(num!==String(id))flag('序號缺漏或不連續，另存時重新編號')
+ if(!item.body.trim())flag('缺少字幕內容',true)
+ if(lines.some(x=>x.includes('-->')))flag('內文含時間箭頭，請檢查段落間是否缺少空行',true)
+ if(times.length!==2||!Number.isFinite(a+b)){flag('時間碼格式錯誤，請使用 00:00:00,000 --> 00:00:02,000',true);continue}
+ item.code=times.map(s=>s.replace('.',',')).join(' --> ')
+ if(b<=a){flag('結束時間必須晚於開始',true);continue}
+ if(a<last)flag('起點順序倒置',true)
+ if(cover&&a<cover.b&&b>cover.a)flag('與第 '+cover.id+' 段重疊 '+(Math.min(b,cover.b)-Math.max(a,cover.a))+' 毫秒')
+ if(!cover||b>cover.b)cover={a,b,id};last=a
+ if(course){
+  if(lines.length!==1)flag('課程模式請核對單行排版')
+  if(/<\/?(?:b|i|u|font|s|span|br)\b[^>]*>|\{\\[^}]+\}/i.test(item.body))flag('發現樣式碼，請核對純文字交付規格')
+  for(const line of lines){
+   const plain=line.replace(/<\/?(?:b|i|u|font|s|span|br)\b[^>]*>|\{\\[^}]+\}/gi,'')
+   const units=Array.from(plain.normalize('NFC')).reduce((v,c)=>v+(/[\p{M}\u200d]/u.test(c)?0:/[\x00-\x7f\uff61-\uff9f]/u.test(c)?1:2),0)
+   if(units>30)flag('含空格約 '+units+' 個半形單位，請核對行長')
+  }
+  const speed=count(item.body)*1000/(b-a)
+  if(speed>rate)flag('閱讀速度 '+speed.toFixed(1)+' 字／秒')
+ }else if(lower){
+  if(lines.length!==2)flag('雙語模式預期兩行，請確認斷行與順序')
+  for(let i=0;i<Math.min(2,lines.length);i++){
+   const n=count(lines[i]),speed=n*1000/(b-a),label=i?'下行':'上行'
+   if(!n)flag(label+'無可見文字')
+   if(n>(i?lower.width:width))flag(label+'長度 '+n+' 字')
+   if(speed>(i?lower.rate:rate))flag(label+'閱讀速度 '+speed.toFixed(1)+' 字／秒')
+  }
+ }else{
+  if(lines.length>2)flag('超過兩行')
+  let longest=lines.reduce((m,l)=>Math.max(m,count(l)),0)
+  if(longest>width)flag('最長一行 '+longest+' 字')
+  let speed=count(item.body)*1000/(b-a)
+  if(speed>rate)flag('閱讀速度 '+speed.toFixed(1)+' 字／秒')
+ }
+ }
+ const errors=issues.filter(x=>x.error).length
+ return {data,issues,errors,srt:errors?'':data.map(x=>[x.id,x.code,x.body].join('\r\n').replace(/(?<!\r)\n/g,'\r\n')).join('\r\n\r\n')}
+}
+const $=s=>document.querySelector(s),area=$('textarea'),result=$('article'),note=$('small')
+let state,revision=0
+function render(){
+ revision++;result.replaceChildren();note.textContent='';state=null;$('#save').disabled=$('#report').disabled=true
+ if(!$('#limit').checkValidity()||!$('#width').checkValidity()||!$('#width').value||!$('#limit').value){$('aside').textContent='請輸入有效字數門檻';return}
+ const dual=$('#dual').checked
+ if(dual&&['#lowerRate','#lowerWidth'].some(id=>!$(id).value||!$(id).checkValidity())){$('aside').textContent='請輸入有效下行門檻';return}
+ state=audit(area.value,+$('#limit').value,+$('#width').value,dual?{rate:+$('#lowerRate').value,width:+$('#lowerWidth').value}:null,$('#course').checked)
+ let {data,issues,errors}=state
+ $('aside').textContent=data.length+' 段　／　'+errors+' 項錯誤　／　'+(issues.length-errors)+' 項提醒'
+ if(!data.length){result.textContent='在原文欄貼入字幕，或選擇本機檔案。';return}
+ $('#save').disabled=!!errors;$('#report').disabled=false
+ if(!issues.length)result.textContent='目前門檻下沒有發現問題。請再對照實際音畫確認同步。'
+ for(let {item,msg,error} of issues.slice(0,200)){
+ let button=document.createElement('button');button.className=error?'err':'';button.textContent='#'+item.id+'　'+(item.code.slice(0,12)||'時間待修')+'　'+msg+'\n'+item.body.slice(0,56)
+ button.onclick=()=>{area.focus();area.setSelectionRange(item.pos,item.pos+item.len);area.scrollTop=Math.max(0,(area.value.slice(0,item.pos).split('\n').length-2)*26.25)}
+ result.append(button)}
+ if(issues.length>200)result.append('只顯示前 200 項，完整清單請匯出報告。')
+}
+function download(n,s){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+s],{type:'text/plain;charset=utf-8'}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('#save').onclick=()=>{if(state?.srt)download('ET-checked.srt',state.srt+'\r\n')}
+$('#report').onclick=()=>download('ET-review.txt',[$('aside').textContent,($('#dual').checked?'雙語上行 ':'單語 ')+'字速 '+$('#limit').value+'　單行 '+$('#width').value+($('#dual').checked?'　下行字速 '+$('#lowerRate').value+'　下行長度 '+$('#lowerWidth').value:''),...state.issues.map(x=>'#'+x.item.id+' '+x.item.code+' '+(x.error?'錯誤':'提醒')+' '+x.msg)].join('\r\n'))
+$('#open').onclick=()=>$('#file').click()
+$('#file').onchange=async e=>{let f=e.target.files[0];if(!f)return;e.target.value='';let v=revision
+ if(f.size>2000000){note.textContent='請使用 2 MB 以內的檔案';return}
+ try{let val=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());if(v===revision&&(!area.value||confirm('以本機檔案取代編輯區？尚未另存的內容將消失。'))){area.value=val;render()}}catch{note.textContent='請另存為 UTF-8 編碼再試'}}
+area.oninput=$('#width').oninput=$('#limit').oninput=render
+function mode(){
+ $('#second').hidden=!$('#dual').checked
+ $('#width').disabled=!!$('#course').checked
+ render()
+}
+$('#dual').onchange=()=>{if($('#dual').checked)$('#course').checked=false;mode()}
+$('#course').onchange=()=>{if($('#course').checked)$('#dual').checked=false;mode()}
+$('#lowerRate').oninput=$('#lowerWidth').oninput=render
+$('#sample').onclick=()=>{if(area.value&&!confirm('以示範字幕取代編輯區？'))return;area.value='1\n00:00:00,000 --> 00:00:03,000\n早上九點，市場剛開門。\n\n3\n00:00:02,800 --> 00:00:03,300\n麵包出爐了，趁熱吃吧。\n\n4\n00:00:04,000 --> 00:00:07,000\n這一袋，留給晚點下班的你。';render()}
+$('#sample').click()
+
+window.addEventListener("message",e=>{let d=e.data;if(e.source!==parent||e.origin!==location.origin||d?.name!=="ET-preview"||d.id!=="cue")return;let ms=+d.state[0];if(ms>=2400&&ms<=3200){area.value=area.value.replace('00:00:02,800',ms>=3000?'00:00:03,'+String(ms-3000).padStart(3,'0'):'00:00:02,'+(ms-2000));render()}})
+</script></html>
+

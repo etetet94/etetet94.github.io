@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>ET 案件簿｜四題交接演練</title>
+<style>*{box-sizing:border-box}body{margin:38px auto;max-width:960px;padding:0 5%;font:16px/1.7 system-ui;background:#f6f5ee;color:#1a3051}header{letter-spacing:2px;border-top:4px solid;padding:16px 0}progress{width:100%;accent-color:#087656}h1{font-size:clamp(23px,4vw,35px)}div{overflow:auto}table{border-collapse:collapse;white-space:nowrap;width:100%;background:white}th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}th{background:#1a3051;color:white}button,a{display:inline-block;background:#fff;border:1px solid #abc;border-radius:8px;color:inherit;font:inherit;padding:10px 15px;cursor:pointer;margin:6px 6px 0 0}button:disabled{cursor:default}button[aria-pressed=true],a{background:#173758;color:white}article{background:#e1eee8;padding:16px;border-left:4px solid #087656;margin:12px 0}footer{margin-top:34px;font-size:14px}output{display:block;font-weight:bold}#next{background:#c9e988}#next[hidden]{display:none}</style>
+<header>ET 案件簿　/　交接演練　·　虛構資料</header><progress max="4" value="0"></progress><p id="meta"></p><h1></h1><p id="hint"></p><div><table></table></div><p id="choices"></p><article hidden aria-live="polite"><output></output><p id="why"></p><small id="result"></small></article><button id="next" hidden>下一題</button><a href="casebook.html">開啟自由試算</a><footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer>
+<script>
+'use strict'
+function summarize(raw, day) {
+  function valid(d) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0,10)===d
+  }
+  if(!valid(day))throw Error('請選擇報表日期')
+  const [header,...rows]=raw.trim().split(/\r?\n/)
+  if(header.trim()!=='案號\t版本\t來源\t階段\t負責人\t到期日\t文件' || !rows.length)throw Error('請貼上含七欄標題的試算表資料')
+  const stages=['待確認','報價中','執行中','已完成']
+  const seen=new Map(),latest=new Map()
+  rows.forEach((row,i)=>{
+    const a=row.split('\t').map(v=>v.trim())
+    const [id,ver,src,stage,owner,due,doc]=a
+    if(a.length!==7||a.some(x=>!x)||!/^\d{1,8}$/.test(ver)||!stages.includes(stage)||!valid(due))throw Error('第 '+(i+2)+' 列欄位、版本、階段或日期有誤')
+    const key=id+'#'+Number(ver),data=JSON.stringify(a)
+    if(seen.has(key)&&seen.get(key)!==data)throw Error('第 '+(i+2)+' 列與同案同版本內容衝突，請先核對')
+    seen.set(key,data)
+    const tags=['報價','合約','發票','驗收'].filter(t=>doc.includes(t))
+    const item={id,ver:+ver,src,stage,owner,due,doc,tag:tags.length===1?tags[0]:'人工核對',status:stage==='已完成'?'結案':due<day?'已逾期':due===day?'今日到期':'進行中'}
+    if(!latest.has(id)||latest.get(id).ver<item.ver)latest.set(id,item)
+  })
+  const cases=[...latest.values()].sort((a,b)=>Number(a.status==='結案')-Number(b.status==='結案')||a.due.localeCompare(b.due)||a.id.localeCompare(b.id))
+  const count=s=>cases.filter(x=>x.status===s).length
+  return {cases,overdue:count('已逾期'),today:count('今日到期'),closed:count('結案'),review:cases.filter(x=>x.tag==='人工核對').length,duplicates:rows.length-seen.size,older:seen.size-latest.size}
+}
+
+const units=[["六列資料有幾件案子？","把每一列都當作獨立案件，可能讓同一個人收到兩次催辦。請找出相同案號，再看看版本。",["六件","四件","五件"],1,"ET-101 只採用第 2 版。ET-104 的兩列完全相同，只保留一次。六列扣除一個舊版、一筆重複，剩四件。","案號\t版本\t來源\t階段\t負責人\t到期日\t文件\nET-101\t1\tLINE\t待確認\t企劃組\t2026-12-20\t需求.pdf\nET-101\t2\tLINE\t報價中\t企劃組\t2026-12-25\t報價單.pdf\nET-102\t1\t表單\t執行中\t交付組\t2026-12-24\t合約.pdf\nET-103\t1\t電郵\t已完成\t交付組\t2026-12-21\t驗收單.pdf\nET-104\t1\tLINE\t待確認\t企劃組\t2026-12-29\t說明.pdf\nET-104\t1\tLINE\t待確認\t企劃組\t2026-12-29\t說明.pdf","2026-12-25"],["今天該先處理哪一件？","先找已過期且尚未完成的案件，排除被新版本取代的日期。",["ET-101","ET-103","ET-102"],2,"ET-102 到期日是 24 日。ET-101 的新版今天才到期，ET-103 雖然日期更早，但已完成。","案號\t版本\t來源\t階段\t負責人\t到期日\t文件\nET-101\t1\tLINE\t待確認\t企劃組\t2026-12-20\t需求.pdf\nET-101\t2\tLINE\t報價中\t企劃組\t2026-12-25\t報價單.pdf\nET-102\t1\t表單\t執行中\t交付組\t2026-12-24\t合約.pdf\nET-103\t1\t電郵\t已完成\t交付組\t2026-12-21\t驗收單.pdf\nET-104\t1\tLINE\t待確認\t企劃組\t2026-12-29\t說明.pdf\nET-104\t1\tLINE\t待確認\t企劃組\t2026-12-29\t說明.pdf","2026-12-25"],["同案同版本的內容不同，該信哪一筆？","ET-104 的兩筆第 1 版現在分別指派給不同組別。",["依最後一列","暫停並核對","兩組都催"],1,"無法從版本判斷哪一筆有效。請先查核原始分派紀錄。若確實改派，才把新資料登記為第 2 版。","案號\t版本\t來源\t階段\t負責人\t到期日\t文件\nET-101\t1\tLINE\t待確認\t企劃組\t2026-12-20\t需求.pdf\nET-101\t2\tLINE\t報價中\t企劃組\t2026-12-25\t報價單.pdf\nET-102\t1\t表單\t執行中\t交付組\t2026-12-24\t合約.pdf\nET-103\t1\t電郵\t已完成\t交付組\t2026-12-21\t驗收單.pdf\nET-104\t1\tLINE\t待確認\t企劃組\t2026-12-29\t說明.pdf\nET-104\t1\tLINE\t待確認\t交付組\t2026-12-29\t說明.pdf","2026-12-25"],["改派後，月底還有幾件逾期？","假設已確認 ET-104 改派交付組，並登記成第 2 版。把日期往後移五天。",["三件","四件","兩件"],0,"ET-101、102、104 都逾期。103 已結案。交接時先以案號核對，不用重新催辦已完成的案件。","案號\t版本\t來源\t階段\t負責人\t到期日\t文件\nET-101\t1\tLINE\t待確認\t企劃組\t2026-12-20\t需求.pdf\nET-101\t2\tLINE\t報價中\t企劃組\t2026-12-25\t報價單.pdf\nET-102\t1\t表單\t執行中\t交付組\t2026-12-24\t合約.pdf\nET-103\t1\t電郵\t已完成\t交付組\t2026-12-21\t驗收單.pdf\nET-104\t1\tLINE\t待確認\t企劃組\t2026-12-29\t說明.pdf\nET-104\t2\tLINE\t待確認\t交付組\t2026-12-29\t說明.pdf","2026-12-30"]]
+const q=x=>document.querySelector(x)
+let current=0,score=0
+function draw(){
+const [title,hint,options,answer,why,raw,day]=units[current]
+q('progress').value=current;q('#meta').textContent='第 '+(current+1)+' / 4 題　｜　報表日 '+day;q('h1').textContent=title;q('#hint').textContent=hint
+q('article').hidden=q('#next').hidden=true
+q('table').replaceChildren()
+raw.split(/\r?\n/).forEach((row,i)=>{const tr=q('table').insertRow();row.split('\t').forEach(value=>{const cell=document.createElement(i?'td':'th');cell.textContent=value;tr.append(cell)})})
+q('#choices').replaceChildren()
+options.forEach((label,i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{
+if(b.disabled)return
+for(const x of q('#choices').children)x.disabled=true
+b.setAttribute('aria-pressed','true')
+if(i===answer)score++
+q('output').textContent=i===answer?'答對了':'正確選項為「'+options[answer]+'」'
+q('#why').textContent=why
+try{const r=summarize(raw,day);q('#result').textContent='實算結果　有效 '+r.cases.length+' 件　逾期 '+r.overdue+' 件　今日到期 '+r.today+' 件　已完成 '+r.closed+' 件'}catch(e){q('#result').textContent=e.message}
+q('article').hidden=q('#next').hidden=false;q('progress').value=current+1
+q('#next').textContent=current===3?'答對 '+score+' / 4 題，重新練習':'下一題'
+};q('#choices').append(b)})
+}
+q('#next').onclick=()=>{current=(current+1)%4;if(!current)score=0;draw()};draw()
+</script></html>

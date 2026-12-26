@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>企業送禮試算｜SWEETFULL 非官方提案</title>
+<style>
+*{box-sizing:border-box}body{max-width:960px;margin:32px auto;background:#fcf6eb;color:#482914;font:16px/1.7 system-ui;padding:0 5%}header{letter-spacing:2px;font-size:13px;border-bottom:1px solid #b28762;padding-bottom:12px}section{display:flex;align-items:center;justify-content:space-between}svg{width:36%}h1{font:700 clamp(27px,4vw,45px)/1.35 serif;margin:10px 0}form,main{display:grid;grid-template-columns:1fr 1fr;gap:16px}label{min-width:0}select,input,button,textarea{font:inherit;color:inherit;border:1px solid #c5a789;border-radius:8px;padding:10px;background:#fffcf8;width:100%}article{padding:20px;border-radius:12px;background:#f2e6d6}article.best,button{background:#71422f;color:#fff9e7}b{display:block;font-size:clamp(22px,4vw,32px)}button{width:auto;cursor:pointer;padding:10px 18px;margin:6px 8px 8px 0}footer{font-size:14px;margin-top:24px}a{color:inherit}textarea{resize:vertical}#result{font-weight:bold;color:#954721} @media(max-width:600px){main,form{grid-template-columns:1fr}section{flex-direction:column-reverse;align-items:start;margin:20px 0}svg{width:54%;align-self:center}}@media print{button{display:none}article.best{color:black}}
+</style>
+<header>ET　 /　企業贈禮研究　 ·　SWEETFULL 非官方試作</header>
+<section><div><h1>今年，要送幾份心意？</h1>依收禮人數倒推訂購盒數，再比較兩種優惠。</div>
+<svg viewBox="0 0 300 245" aria-label="原創巧克力餅乾與絲帶禮盒插畫" role="img">
+<defs><g id="biscuit"><circle r="49" fill="#a85729"/><circle cy="-5" r="48" fill="#eab068"/><path d="M-30 -24l13 -5 5 12-13 4zM12 -34l12 8-8 10-9-10zM-5 2l15-4 4 11-14 5zM-31 13l11 4-5 12-10-5zM23 14l12-4 2 11-11 4z" fill="#693824"/><g fill="#bc6d36"><circle cx="-4" cy="-34" r="3"/><circle cx="8" cy="28" r="4"/><circle cx="30" cy="-8" r="4"/><circle cx="-21" cy="0" r="4"/></g></g></defs>
+<ellipse cx="157" cy="205" rx="125" ry="15" fill="#eedfc7"/><g transform="rotate(-12 135 130)"><rect x="47" y="69" width="157" height="125" rx="8" fill="#962e24"/><rect x="42" y="52" width="167" height="121" rx="6" fill="#c94b36"/><path d="M43 113H208M125 52V193" stroke="#f9d996" stroke-width="17"/><path d="M125 113C39 27 54 148 125 113C178 25 212 110 125 113Z" fill="none" stroke="#ffe9b3" stroke-width="10"/></g>
+<use href="#biscuit" transform="translate(233 113) rotate(20)"/><use href="#biscuit" transform="translate(202 167) rotate(-25)"/></svg></section>
+<form onsubmit="return false">
+<label>禮盒規格<select id="price"><option value="600">經典 6 入　NT$600</option><option value="900">質感 9 入　NT$900</option></select></label>
+<label>至少需要幾盒？<input id="qty" type="number" min="1" max="100000" value="49" required></label>
+<label>預計配送次數<input id="drops" type="number" min="1" max="100000" value="2" required></label>
+<label>商品預算上限（元，選填）<input id="cap" type="number" min="0" max="999999999" placeholder="不含額外運費"></label></form>
+<p id="result" role="status"></p><main></main><p id="details"></p>
+<label>可複製的詢價摘要<textarea readonly rows="5"></textarea></label>
+<button id="copy">複製詢價內容</button><button onclick="window.print()">列印比較</button><span id="state"></span>
+<footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer>
+<script>
+function plans(q,p){
+const build=(n,gift)=>{
+ const rate=gift?100:n>=200?80:n>=150?85:n>=100?88:n>=50?90:100
+ return {n,total:n+(gift?Math.floor(n/20):0),amount:Math.round(n*p*rate/100),free:n>=200?3:n>=100?2:n>=30?1:0,rate}
+}
+const gift=build(q-Math.floor(q/21),true)
+const sale=[q,50,100,150,200].filter(n=>n>=q).map(n=>build(n,false)).sort((a,b)=>a.amount-b.amount||a.n-b.n)[0]
+return [gift,sale]
+}
+const el=s=>document.querySelector(s),money=n=>'NT$'+n.toLocaleString('zh-TW')
+function render(){
+el('main').replaceChildren();el('textarea').value=el('#state').textContent=el('#details').textContent='';el('#copy').disabled=true
+if(!el('form').checkValidity()){el('#result').textContent='請檢查盒數、配送次數及預算，並以整數填寫。';return}
+const q=+el('#qty').value,p=+el('#price').value,d=+el('#drops').value,cap=el('#cap').value
+const rows=plans(q,p),[a,b]=rows,best=a.amount<b.amount?a:b
+el('#result').textContent=(a.amount===b.amount?'兩案商品金額相同':'較低方案省 '+money(Math.abs(a.amount-b.amount)))+(cap===''?'':best.amount>+cap?'，仍超出預算 '+money(best.amount-cap):'，商品金額在預算內')
+rows.forEach((x,i)=>{
+const card=document.createElement('article')
+card.className=x===best?'best':''
+card.innerHTML=(i?(x.rate===100?'原價':x.rate+'% 計價'):'每 20 盒贈 1 盒')+'<b>'+money(x.amount)+'</b>付費 '+x.n+' 盒，贈 '+(x.total-x.n)+' 盒<br>共 '+x.total+' 盒，多 '+(x.total-q)+' 盒<br>免運額度 '+x.free+' 次，另詢運費 '+Math.max(0,d-x.free)+' 次'
+el('main').append(card)
+})
+el('#details').textContent='以上只比較商品金額。'+(best.n>=30?'此方案可詢問企業小卡。':'此方案未達 30 盒小卡門檻。')
+el('textarea').value='您好，想詢問 '+(p===600?'經典六入':'質感九入')+'禮盒，需求至少 '+q+' 盒。初步規劃訂購 '+best.n+' 盒'+(best.total>best.n?'，搭配贈盒 '+(best.total-best.n)+' 盒':'，按原價的 '+best.rate+'% 試算')+'，預計分 '+d+' 次配送。請協助確認優惠、含運總額、可出貨日期及小卡製作條件，謝謝您！'
+el('#copy').disabled=false
+}
+el('form').oninput=render;render()
+el('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('textarea').value);el('#state').textContent='已複製'}catch{el('textarea').select();el('#state').textContent='請手動複製選取內容'}}
+</script></html>

@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>攝影工作室｜詢價之後</title>
+<style>
+*{box-sizing:border-box}body{margin:32px auto;max-width:960px;padding:0 5%;background:#f4f2ed;color:#212122;font:16px/1.7 system-ui}header{background:#171919;color:white;padding:28px;position:relative;overflow:hidden}svg{position:absolute;width:206px;right:-22px;top:-20px;opacity:.55}h1,small{position:relative}h1{font-size:clamp(28px,5vw,46px);margin:14px 0}small{letter-spacing:2px;color:#ffbc78}article{background:white;padding:18px;border-left:5px solid #9c9b97;margin:12px 0}article.yes{border-color:#18775b}article.hit{border-color:#ef7538}h2{margin:0;font-size:21px}button,select,input{font:inherit;border:1px solid #d8d5d0;padding:8px 12px;background:white;color:inherit;max-width:100%}button{cursor:pointer;margin:6px 5px 0 0}button.main{color:white;background:#202222}button:disabled{cursor:default;opacity:.4}strong,output{display:block;color:#ae4316}section{display:flex;gap:10px;align-items:end;flex-wrap:wrap}label{display:grid;font-size:14px}aside{font-size:14px;color:#555}footer{border-top:1px solid;padding-top:15px;margin-top:26px;font-size:14px}textarea{width:100%;font:inherit;padding:12px;margin-top:10px;background:white}summary{cursor:pointer}details{margin-top:18px}
+</style>
+<header><svg viewBox="0 0 200 200" fill="none" stroke="#ffaf62"><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="80"/><path d="M20 100L66 20M60 170L20 100M140 170H60M180 100L140 170M140 30L180 100M60 30H140" stroke-width="6"/><path d="M60 30L130 30L165 90L130 150L60 150L25 90Z" transform="rotate(21 100 100)"/></svg><small>攝影工作室　/　流程提案</small><h1>詢價進來，接著呢？</h1>ET　·　單人檔期模擬</header>
+<p>模擬同一位攝影師在同一天收到兩筆詢價。先將記者會標為已報價，再確認檔期，看看研討會會發生什麼事。</p>
+<aside>以下為獨立試作，與線上後台未連接。只使用虛構資料，所有操作均不會寄信、收款或改動實際檔期。</aside>
+<h3>01　模擬收到新詢價</h3>
+<section><label>拍攝類型<select id="kind"><option>記者會</option><option>研討會</option><option>頒獎典禮</option><option>展覽</option><option>企業活動</option><option>電競賽事</option><option>婚禮</option><option>商業攝影</option><option>其他</option></select></label><label>開始<input id="start" type="time" value="14:00"></label><label>結束<input id="end" type="time" value="16:00"></label><button id="add" class="main">加入模擬清單</button></section>
+<output id="msg" aria-live="polite"></output>
+<h3>02　工作室處理清單</h3>
+<aside id="total"></aside><main id="rows"></main>
+<details><summary>查看最近一次的回覆草稿</summary><textarea id="draft" rows="4" readonly></textarea></details>
+<button id="reset">重設示範</button>
+<footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer>
+<script>
+function schedule(){
+const rows=[]
+const conflict=r=>rows.find(x=>x!==r&&x.stage==='已確認'&&x.start<r.end&&r.start<x.end)
+function add(kind,start,end){
+if(![start,end].every(t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t))||start>=end)throw Error('請填寫同一天內的有效起訖時間。')
+rows.push({id:rows.length+1,kind,start,end,stage:'待處理'})
+}
+function change(r,next){
+if(!rows.includes(r)||!({'待處理':['已報價','已取消'],'已報價':['已確認','已取消'],'已確認':['已取消'],'已取消':[]}[r.stage]||[]).includes(next))throw Error('此操作不適用。')
+if(next!=='已取消'&&conflict(r))throw Error('已與確認案件重疊。')
+r.stage=next
+}
+add('記者會','09:00','12:00');add('研討會','11:00','13:00')
+return {rows,add,conflict,change}
+}
+let db=schedule()
+const el=id=>document.getElementById(id)
+function render(){
+el('rows').replaceChildren()
+el('total').textContent='共 '+db.rows.length+' 筆　已確認 '+db.rows.filter(x=>x.stage==='已確認').length+' 筆'
+for(const r of db.rows){
+const a=document.createElement('article'),h=document.createElement('h2'),hit=r.stage!=='已取消'&&db.conflict(r)
+a.className=hit?'hit':r.stage==='已確認'?'yes':''
+h.textContent='#'+r.id+'　'+r.kind+'　'+r.start+'–'+r.end+'　'+r.stage
+a.append(h)
+if(hit){const s=document.createElement('strong');s.textContent='與 #'+hit.id+' 撞期，請先協調其他時段。';a.append(s)}
+function btn(text,fn,disabled=false){const b=document.createElement('button');b.textContent=text;b.onclick=fn;b.disabled=disabled;a.append(b)}
+function move(next){db.change(r,next);el('draft').value='';el('msg').textContent='#'+r.id+' '+next+'（僅模擬）';render()}
+if(r.stage==='待處理')btn('標為已報價',()=>move('已報價'),!!hit)
+if(r.stage==='已報價')btn('確認檔期',()=>move('已確認'),!!hit)
+if(r.stage!=='已取消'){
+btn('檢視回覆',()=>{el('draft').value='您好，感謝您洽詢'+r.kind+'拍攝。'+(hit?'您希望的 '+r.start+' 至 '+r.end+' 目前有其他安排，方便提供備選時段嗎？':r.stage==='已確認'?'已確認 '+r.start+' 至 '+r.end+' 的拍攝安排。再請您確認集合地點與現場窗口，謝謝。':r.stage==='已報價'?'已提供報價，目前尚未保留檔期。如需調整拍攝內容，歡迎告訴我們。':'已收到您的需求，待核對拍攝內容與檔期後再回覆您。')+'（示範草稿）';el('draft').parentElement.open=true;el('draft').scrollIntoView({block:'nearest'})})
+btn('取消此案',()=>move('已取消'))
+}
+el('rows').append(a)}
+}
+el('add').onclick=()=>{try{db.add(el('kind').value,el('start').value,el('end').value);el('draft').value='';el('msg').textContent='已新增模擬詢價，尚未保留檔期。';render()}catch(e){el('msg').textContent=e.message}}
+el('reset').onclick=()=>{db=schedule();el('draft').value='';el('msg').textContent='';render()};render()
+</script></html>
+

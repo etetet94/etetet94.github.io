@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>一席香氣｜企業工作坊分場規劃</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; frame-src 'self' about:; form-action 'none'"><style>
+*{box-sizing:border-box}body{margin:0;background:#f3eee6;color:#2d3b31;font:16px/1.65 system-ui}main{max-width:1030px;margin:auto;padding:4vw}header,footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid #b6ac98;padding:15px 0;font-size:13px}h1{font:500 clamp(32px,5vw,58px) serif;margin:28px 0 8px}h2{font-size:18px;margin:0 0 16px}section{display:grid;grid-template-columns:1fr 1.35fr;gap:20px;margin:26px 0}article{padding:clamp(18px,3vw,34px);border-radius:22px;background:#fffdf8;min-width:0}aside{background:#193c33;color:#fdf5e2;border-radius:22px;padding:30px;position:relative;overflow:hidden}input,button{font:inherit;border:1px solid #cabda9;background:#fffdf8;color:inherit;padding:9px 12px;border-radius:9px;width:100%}label{display:block;margin-bottom:12px}button{cursor:pointer;background:#f6d7a0;color:#17352c;font-weight:650;margin-top:10px}button:disabled{opacity:.45;cursor:default}strong{font:52px Georgia;color:#efd29b}pre{font:inherit;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}#map{margin:18px 0 24px;display:grid;gap:10px}.row{display:grid;grid-template-columns:80px 1fr 60px;align-items:center;gap:8px;font-size:14px}.track{background:#496459;border-radius:8px;overflow:hidden}.bar{display:block;height:13px;background:#e7c78e;transform-origin:left;border-radius:8px}#warn{color:#ffcf9d}svg{position:absolute;right:12px;top:10px;width:110px;opacity:.65}small{display:block;color:#746245}#msg{min-height:25px} @media(max-width:690px){section{grid-template-columns:1fr}aside{padding:20px}svg{width:76px}}@media print{button,svg{display:none}aside,article,strong,#warn{color:black;background:white}section{display:block}}
+html{overflow-wrap:anywhere} input,textarea,select{max-width:100%;min-width:0} @media(max-width:620px){body{padding:16px!important}input,select,button{font-size:16px!important}header{max-width:100%} h1{font-size:27px!important} main{min-width:0}}
+</style>
+<main><header>ET　／　WORKSHOP PLANNER　01<span>企業香氛體驗・非官方示範</span></header>
+<h1>一席香氣</h1>把一場團隊體驗分成幾梯，看看每個人是否都有位置。
+<section><article><h2>01　安排場次</h2>
+<label>總人數<input id=people type=number min=1 max=1000 value=48></label>
+<label>每場座位上限<input id=cap type=number min=1 max=200 value=18></label>
+<label>安排幾場（1 至 12）<input id=rounds type=number min=1 max=12 value=3></label>
+<label>手動分配（可留白，預設均分）<input id=custom placeholder="例如 18、16、14" maxlength=80></label>
+<label>每人預算（元，選填）<input id=cost type=number min=0 max=1000000 placeholder="尚未決定"></label>
+<label>日期及地點（選填）<input id=place maxlength=70 placeholder="例如 3 月上旬，台北辦公室"></label>
+<small>人數及容量均為假設。場地、師資和費用須由工作室確認。請勿填寫個資。</small></article>
+<aside><svg viewBox="0 0 120 125" fill="none" stroke="#f5d092" stroke-width="1.6" aria-hidden="true"><circle cx="66" cy="65" r="49"/><rect x="34" y="54" width="45" height="57" rx="10"/><path d="M47 54V38h19v16M44 37V26h25v11zM35 80Q48 72 60 80T79 80M89 102Q75 57 105 27Q106 52 86 61M90 85Q91 64 116 60Q110 81 90 85"/></svg>
+<h2>02　座位分配</h2><div aria-live=polite><strong id=total></strong><div id=warn></div></div><div id=map></div><hr><pre id=summary></pre><button id=copy>複製詢問文字</button><div role=status id=msg></div>只在本機計算，不會送出預約。</aside></section>
+<footer>ET.工作坊　／　示範資料，僅供本機試用。關閉前請自行保留結果。</footer></main>
+<script src="../gsap.js"></script><script>
+function plan(p,c,n,m,b){
+const num=(v,max,min=1)=>{if(!/^\d+$/.test(v)||+v<min||+v>max)throw Error('請確認人數 1–1000、座位 1–200、場次 1–12，預算為 0–1000000 整數。');return +v}
+p=num(p,1000);c=num(c,200);n=num(n,12)
+if(n>p)throw Error('場次多於人數，請減少場次。')
+if(p>c*n)throw Error('還差 '+(p-c*n)+' 席，至少需 '+Math.ceil(p/c)+' 場。'+(p>c*12?'請提高容量或分批規劃。':''))
+let rows=m.trim()?m.trim().split(/[,，、]/).map(x=>num(x.trim(),1000)):Array.from({length:n},(_,i)=>Math.floor(p/n)+(i<p%n?1:0))
+if(rows.length!==n)throw Error('請填入 '+n+' 場的人數，或清空以均分。')
+let sum=rows.reduce((x,y)=>x+y,0)
+if(sum!==p)throw Error('分配合計 '+sum+' 人，與總人數不符。')
+if(Math.max(...rows)>c)throw Error('第 '+(rows.findIndex(x=>x>c)+1)+' 場超出座位上限。')
+return {p,c,rows,budget:b===''?'待確認':'每人 '+num(b,1000000,0)+' 元，總計 '+(p*b).toLocaleString('zh-TW')+' 元'}
+}
+const q=id=>document.getElementById(id)
+let animate=false
+if(window.gsap)gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{animate=true;gsap.from('article,aside',{opacity:0,y:10,stagger:.07,duration:.38});return ()=>{animate=false}})
+function show(){
+q('msg').textContent=q('summary').textContent=q('warn').textContent=q('total').textContent=''
+q('copy').disabled=true;q('map').replaceChildren()
+try{
+const {p,c,rows,budget}=plan(...['people','cap','rounds','custom','cost'].map(id=>q(id).value))
+q('total').textContent=p+' 人'
+q('warn').textContent='共 '+rows.length+' 場，餘 '+(c*rows.length-p)+' 席'
+rows.forEach((v,i)=>{let d=document.createElement('div');d.className='row';d.innerHTML='<span>第 '+(i+1)+' 場</span><div class=track><i class=bar style="width:'+100*v/c+'%"></i></div><span>'+v+' / '+c+'</span>';q('map').append(d)})
+if(animate)gsap.fromTo('.bar',{scaleX:0},{scaleX:1,duration:.32,stagger:.025,ease:'power2.out',overwrite:'auto'})
+q('summary').textContent='您好，想洽詢企業香氛體驗。\n日期及地點｜'+(q('place').value.trim()||'待確認')+'\n共 '+p+' 人，預計分 '+rows.length+' 場。\n各場人數｜'+rows.join('、')+' 人\n預算｜'+budget+'\n請協助確認師資、場次間隔及報價，謝謝。'
+q('copy').disabled=false
+}catch(e){q('warn').textContent=e.message}}
+document.oninput=show;q('copy').onclick=async()=>{try{await navigator.clipboard.writeText(q('summary').textContent);q('msg').textContent='已複製，尚未送出。'}catch{q('msg').textContent='請手動選取上方文字。'}};show()
+</script></html>

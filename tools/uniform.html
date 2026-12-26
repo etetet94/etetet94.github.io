@@ -1,0 +1,38 @@
+<!doctype html><html lang=zh-Hant><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>港邊日常｜制服備量表</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; frame-src 'self' about:; form-action 'none'"><style>*{box-sizing:border-box}body{margin:0;background:#f6f0e5;color:#14393c;font:16px/1.65 system-ui}main{max-width:970px;margin:auto;padding:4vw}header{background:#12383b;color:#fff8e5;padding:26px;border-radius:16px}h1{margin:4px 0 12px;font-family:serif}small{color:#b56c38}header small{color:#eec487}section{display:flex;flex-wrap:wrap;gap:16px;margin:20px 0}label{display:grid;flex:1;min-width:110px}input,button{font:inherit;padding:8px;border:1px solid #bbb6a6;border-radius:6px;width:100%;background:#fffef9;color:inherit}button{width:auto;cursor:pointer;background:#14393c;color:white;margin:6px 4px 6px 0}table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:6px;border-bottom:1px solid #d1c5ac;white-space:nowrap}td input{width:70px;text-align:center}article{overflow:auto}pre{white-space:pre-wrap;font:inherit;background:#fffdf9;padding:18px;border-radius:10px}footer{font-size:14px}@media print{button{display:none}main{padding:0}header{background:white;color:#14393c}td input{width:45px}}
+html{overflow-wrap:anywhere} input,textarea,select{max-width:100%;min-width:0} @media(max-width:620px){body{padding:16px!important}input,select,button{font-size:16px!important}header{max-width:100%} h1{font-size:27px!important} main{min-width:0}}
+</style>
+<main><header><small>ET　／　HARBOR　01</small><h1>制服備量表</h1>依職務和尺寸統計，扣除可用庫存。預設為虛構示例，無須輸入姓名。</header>
+<section id=prices></section><article><table><thead><tr><th>職務</th><th>尺寸</th><th>人數</th><th>每人件數</th><th>備品件數</th><th>可用庫存</th><th>需補件數</th></tr></thead><tbody></tbody></table></article>
+<p>同一職務採同一款上衣。備品按尺寸指定，剩餘庫存不跨尺寸抵用。若各款尺碼不同，請分開試算。每款僅在有補單時加計一次製版費。</p>
+<pre aria-live=polite></pre><button id=copy>複製詢價數量（不含預算）</button><button onclick="window.print()">列印</button><button id=clear>清空示例</button><div role=status></div>
+<footer>ET.工作坊　／　示範資料，僅供本機試用。關閉前請自行保留結果。</footer></main>
+<script>
+function calc(rows,cost){
+if([...cost,...rows.flat()].some(x=>!/^\d{1,5}$/.test(String(x))))throw Error('請完整填寫 0 至 99999 的整數。')
+let need=rows.map(([n,u,b,s])=>Math.max(0,n*u+Number(b)-s))
+let totals=[0,1].map(k=>need.slice(k*6,k*6+6).reduce((a,b)=>a+b,0))
+let amount=totals.reduce((sum,n,k)=>sum+n*cost[k]+(n?+cost[2]:0),0)
+if(!Number.isSafeInteger(amount))throw Error('總額過大，請分批試算。')
+return {need,totals,amount}
+}
+const q=s=>document.querySelector(s),roles=['外場','櫃台'],sizes=['XS','S','M','L','XL','2XL']
+const box=(v,label)=>'<input aria-label="'+label+'" inputmode=numeric maxlength=5 value="'+v+'">'
+q('section').innerHTML=['外場單價','櫃台單價','每款製版費'].map((l,i)=>'<label>'+l+box([460,520,600][i],l)+'</label>').join('')
+q('tbody').innerHTML=Array.from({length:12},(_,i)=>{
+let title=roles[i<6?0:1]+' '+sizes[i%6]
+return '<tr><th>'+title.split(' ').join('</th><th>')+'</th>'+[[0,1,4,2,1,0,0,1,2,0,0,0][i],2,i===2?1:0,i===2?3:0].map((v,j)=>'<td>'+box(v,title+['人數','每人件數','備品','庫存'][j])+'</td>').join('')+'<td></td></tr>'}).join('')
+function update(){
+q('[role=status]').textContent=''
+let fields=[...document.querySelectorAll('input')].map(x=>x.value),cells=[...document.querySelectorAll('tbody td:last-child')]
+try{
+let r=calc(cells.map((_,i)=>fields.slice(3+i*4,7+i*4)),fields.slice(0,3))
+cells.forEach((c,i)=>c.textContent=r.need[i])
+q('pre').textContent='制服補單試算｜請確認尺碼表與交期\n'+roles.map((v,i)=>v+' '+r.totals[i]+' 件　'+sizes.map((s,k)=>r.need[i*6+k]?s+' × '+r.need[i*6+k]:'').filter(Boolean).join('、')).join('\n')+'\n含製版費預估 NT$ '+r.amount.toLocaleString('zh-TW')+'，運費與稅費另核。'
+q('#copy').disabled=false
+}catch(e){cells.forEach(c=>c.textContent='—');q('pre').textContent=e.message;q('#copy').disabled=true}}
+document.oninput=update;q('#clear').onclick=()=>{document.querySelectorAll('input').forEach(x=>x.value='0');update()}
+q('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(q('pre').textContent.split('含製版費預估')[0].trim());q('[role=status]').textContent='已複製'}catch{q('[role=status]').textContent='請選取摘要手動複製。'}}
+update()
+</script></html>
+

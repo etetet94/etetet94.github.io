@@ -1,0 +1,13 @@
+<!doctype html><html lang=zh-Hant><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>田間預訂｜分梯出貨實驗</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f7f4e8;color:#244733;font:17px/1.7 system-ui}main{max-width:930px;margin:auto;padding:5vw 6%}header,footer{border-top:1px solid;padding:12px 0;font-size:14px}h1{font:600 clamp(34px,6vw,62px)/1.25 serif;letter-spacing:.02em;margin:25px 0}section{padding:5%;background:#164536;color:#faf8e9;border-radius:20px}strong{font:500 42px Georgia;color:#ffcd89}#plot{display:grid;grid-template-columns:repeat(10,1fr);gap:9px;margin:24px 0}i{display:block;aspect-ratio:1;border-radius:50% 50% 52% 48%;background:#ffaf62;box-shadow:inset 0 -4px #0001;position:relative}i:before{content:"";position:absolute;width:42%;height:20%;border-radius:100% 0;background:#cfe295;left:49%;top:-4%}i.off{background:none;border:1px dashed #aec2ad}i.off:before{display:none}input{width:100%;accent-color:#ffaf62}summary{cursor:pointer;font-weight:bold}details{padding:16px 0;border-top:1px solid #b4c0ac}small{color:#d5dfcf}footer{margin-top:30px}a{color:inherit}</style>
+<main><header>田間預訂　 /　 01　　分梯出貨實驗</header><h1>最後一箱，<br>只能留給一筆訂單。</h1><p>同一梯有 40 人各訂一箱。拖動可供應箱數，橘色表示能保留的訂單，空圈表示額滿。圖中順序只用來計數。</p>
+<section><label for=stock>這一梯能出幾箱？</label><input id=stock type=range min=0 max=40 value=12>
+<div aria-live=polite><strong id=yes>12</strong> 筆保留　 <strong id=no>28</strong> 筆額滿</div><div id=plot aria-hidden=true></div><small>互動圖為數量推演。</small></section>
+<h2>從預訂到出貨</h2>
+<details open><summary>兩個人同時按下送出</summary>系統會在同一筆資料庫交易中檢查剩餘箱數與建立訂單。若剩一箱但訂兩箱，整筆不成立。相同訂單編號重送不重複占用名額。</details>
+<details><summary>取消與匯款交錯發生</summary>待核款訂單可取消一次。已確認付款的訂單不直接釋出，須另行處理退款。若客人已匯款但尚未核實，正式流程需人工確認款項歸屬。</details>
+<details><summary>日後改接線上付款</summary>建議另外記錄付款事件，核驗金流通知並排除重複入帳，再變更訂單狀態。已取消後才入帳的款項交由人工處理。此項尚未串接。</details>
+<p>本機原型僅展示庫存與狀態管理，不接收真實訂單。正式上線前仍需建置購物前台、核款、出貨名單、權限與定期備份。</p>
+<footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer></main>
+<script>const q=id=>document.getElementById(id);function render(){const n=Number(q('stock').value);q('yes').textContent=n;q('no').textContent=40-n;q('plot').innerHTML='<i></i>'.repeat(n)+'<i class=off></i>'.repeat(40-n)}q('stock').oninput=render;render()</script>
+</html>

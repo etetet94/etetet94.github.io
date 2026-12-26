@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><title>店算｜套餐試算</title>
+<style>body{background:#faf5eb;color:#163e32;font:17px/1.65 system-ui;margin:6% auto;padding:0 5%;max-width:840px}header{letter-spacing:3px;border-bottom:1px solid;padding-bottom:14px}section,article{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px}input,button{font:inherit;padding:10px;border:1px solid #aba99d;border-radius:6px}input{display:block;width:100%;box-sizing:border-box;background:#fffdf8}article{background:#143e32;color:white;padding:24px;margin:30px 0;border-radius:14px}b{display:block;font-size:28px;color:#ffe3a9}button{cursor:pointer;background:transparent;color:inherit}@media print{button{display:none}article,b{color:black}}</style>
+<header>店算　／　促銷企劃 01　 •　NTD</header>
+<h1>套餐打折後，要多賣幾組？</h1>
+<p>內建虛構範例。以同一期間、相同商品組合比較。金額請統一稅務口徑。</p>
+<section id="fields"></section><article id="results" aria-live="polite"></article><p id="note"></p>
+<h2>三種價格比較</h2><p>以目前促銷價上下各調整 5 元，其他條件與預估銷量相同。實際銷量可能隨價格改變。</p>
+<style>table{width:100%;border-collapse:collapse;margin-bottom:24px;font-size:clamp(12px,2vw,16px)}td,th{text-align:right;border-bottom:1px solid #bbb;padding:10px 3px}tbody tr:nth-child(2){background:#e2ebda}</style>
+<table><thead><tr><th>售價</th><th>每組貢獻</th><th>追平組數</th><th>貢獻差額</th></tr></thead><tbody id="compare"></tbody></table>
+<button onclick="window.print()">列印或存成 PDF</button> <button onclick="location.reload()">還原範例</button>
+<p><small>每組貢獻＝售價 ×（1 − 抽成率）− 每組變動成本。活動差額另扣本次固定支出。未計共同租金、人事、其他商品銷量變化等，結果不代表淨利。資料僅在本頁運算。</small></p>
+<script>
+function calculate([p,s,c,r,n,m,f]){
+const a=Math.round(p*(100-r)-100*c),b=Math.round(s*(100-r)-100*c)
+return [a/100,b/100,b>0?Math.ceil((a*n+100*f)/b):null,(b*m-a*n-100*f)/100]
+}
+const labels=['原價合計','套餐促銷價','每組變動成本（含包材）','兩方案抽成率（%）','原本組數','預估活動組數','活動固定支出']
+const fields=document.querySelector('section')
+fields.innerHTML=labels.map((l,i)=>'<label>'+l+'<input type="number" required min="0" max="'+(i===3?100:1000000)+'" step="'+([4,5].includes(i)?1:0.01)+'" value="'+[160,139,68,0,1000,1200,3000][i]+'"></label>').join('')
+function update(){
+const inputs=[...fields.querySelectorAll('input')],out=document.querySelector('article'),note=document.querySelector('#note')
+note.textContent='';document.querySelector('#compare').innerHTML=''
+if(inputs.some(x=>!x.checkValidity())){out.textContent='請檢查數值，組數需為整數，抽成率限 0 至 100%。';return}
+const v=inputs.map(x=>x.valueAsNumber),[a,b,t,d]=calculate(v)
+document.querySelector('#compare').innerHTML=[-5,0,5].map(delta=>{
+const z=v.slice();z[1]=Math.round((z[1]+delta)*100)/100
+if(z[1]<0)return '<tr><td colspan="4">低價方案低於零，略過</td></tr>'
+const [,unit,count,diff]=calculate(z)
+return '<tr>'+[z[1],unit,count===null?'不適用':Math.max(0,count),diff].map(x=>'<td>'+x.toLocaleString('zh-TW')+'</td>').join('')+'</tr>'
+}).join('')
+out.innerHTML=['原價每組貢獻','促銷每組貢獻','活動貢獻差額'].map((l,i)=>'<div>'+l+'<b>'+[a,b,d][i].toLocaleString('zh-TW')+'</b></div>').join('')
+note.textContent=t===null?'促銷每組貢獻為零或負值，增加銷量無法改善結果。':'要維持原有總貢獻，活動至少需售出 '+Math.max(0,t)+' 組。'+(t>v[5]?'預估還差 '+(t-v[5])+' 組。':'預估已達門檻。')
+}
+fields.oninput=update;update()
+</script><footer>ET 作品展示 · 試算金額及交易資料皆為模擬，非正式服務。</footer></html>
