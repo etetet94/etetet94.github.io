@@ -5,7 +5,7 @@ body[data-space=services] #sheets #services details>div{margin-bottom:22px}
 body[data-space=services] #sheets #services .solid{margin-top:0}
 body[data-space=services] #sheets #services details{scroll-margin:12px}
 body[data-space=services] #sheets{overscroll-behavior:contain}
-#panorama[data-mode=stage] :is(#artHeading,#wallControl),.static-view #lenses{display:none}
+#panorama[data-mode=stage] :is(#artHeading,#wallControl),.static-view #lenses button:not([data-look=lab],[data-look=all]){display:none}
 #lenses{display:flex;position:absolute;left:3.3%;bottom:max(22px,3.9dvh);height:42px;align-items:center;pointer-events:auto;gap:9px;z-index:4}
 #lenses button{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 9px;font-size:14px;color:#a4b9cc;letter-spacing:.08em;position:relative}
 #lenses svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linejoin:round}

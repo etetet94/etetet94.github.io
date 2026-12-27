@@ -7,6 +7,12 @@ companies.forEach(([i,n])=>{briefs[i][0]=n+'・'+briefs[i][0]})
 const legacy=works.map(([id,cat,svc,title,kind,info])=>({id,cat,svc,title,kind,info}))
 const forms=briefs.map(([title,fields],i)=>({id:'brief-'+(i+1),cat:4,svc:7,title,kind:'行業工具',info:labDetail(i),terms:fields.join(' ')}))
 const rows=[...extraProjects.slice(0,9),...legacy,...extraProjects.slice(9),...forms]
+const spot={id:'spot',title:'ET 現貨戰情室',kind:'現貨回測與即時行情',cat:4,svc:6,
+ file:'/et-quant-card/spot-lab/',
+ info:'回放幣安現貨 120 天的權益與成交筆數，對照手續費、滑價和回撤。切到即時行情查看公開報價。僅展示研究結果，沒有下單功能。',
+ terms:'現貨戰情室 Spot Lab 幣安 Binance USDT 高頻交易 量化研究 回測 風控 即時報價 交易成本'}
+rows.push(spot)
+extraProjects.push(spot)
 const byId=new Map(rows.map(x=>[x.id,x]))
 const forId=id=>byId.get(id)
 const openExtra=x=>{
@@ -15,7 +21,7 @@ const openExtra=x=>{
    reference=x.title
    modal.classList.add('wide')
    const repo=x.repo?'<a target="_blank" rel="noopener noreferrer" href="https://github.com/etetet94/'+x.repo+'">GitHub '+axis+'</a>':''
-   const note=x.file.startsWith('studies/')?x.kind:(x.file.startsWith('edits/')?'匿名試作':'互動試作')
+   const note=x===spot?x.kind:x.file.startsWith('studies/')?x.kind:(x.file.startsWith('edits/')?'匿名試作':'互動試作')
    panel.innerHTML='<div class="glassbar"><b id="modalTitle">'+title+'</b><small>'+escape(note)+'</small>'+repo+'<a target="_blank" rel="noopener noreferrer" href="'+x.file+'">獨立開啟 '+axis+'</a></div><iframe id="sandbox" allowfullscreen title="'+title+'" referrerpolicy="no-referrer" src="'+x.file+'"></iframe>'
  }else if(x.image){
    panel.innerHTML='<a class="proof" href="'+x.image+'" target="_blank" rel="noopener" aria-label="另開原尺寸作品"><img src="'+x.image+'" alt="'+title+'"></a>'+talk(x.svc,title,'設計稿',info)
