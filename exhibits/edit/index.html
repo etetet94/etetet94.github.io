@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>EDIT SELECT｜衣間開團選品</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="select.css"><script src="select.js" defer></script></head>
+<body>
+<svg style="display:none"><defs>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M4 7h16l1 15H3ZM8 10V6a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="ig" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.7" cy="6.4" r=".65" fill="currentColor"/></symbol>
+<symbol id="split" viewBox="0 0 24 24"><path d="M12 2v20M9 5H3v14h6M15 5h6v14h-6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="mark" viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5Z"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M10 8l2-2a5.65 5.65 0 0 1 8 8l-3 3M14 16l-2 2a5.65 5.65 0 0 1-8-8l3-3M8 14l8-4"/></symbol>
+</defs></svg>
+<header>
+<a href="#select" class="logo" aria-label="EDIT 衣間選品首頁"><img src="logo.svg" alt="EDIT"><span>SELECT</span></a>
+<nav id="nav"><a href="#select">本期開團</a><button data-act="compare">實穿對照</button><a href="#daily">衣間日常</a><a href="#admin">管理試用</a></nav>
+<div class="tools"><a aria-label="衣間的 搭配誌" href="#daily" target="_blank" rel="noopener"><svg><use href="#ig"/></svg></a>
+<button data-act="bag" aria-label="打開選款清單"><svg><use href="#bag"/></svg><span>選款清單</span><b id="total">0</b></button><button id="hamb" data-act="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false"><svg><use href="#menu"/></svg></button></div>
+</header>
+<main id="select">
+<section id="shop">
+<div class="stage" id="stage">
+<div id="shot"></div>
+<div class="float"><button data-act="compare"><svg><use href="#split"/></svg>實穿對照</button><button data-act="zoom" aria-label="放大實穿照"><svg><use href="#expand"/></svg></button></div>
+<div class="rail"><div class="photoInfo" id="photoInfo"></div><div class="film" id="film"></div></div></div>
+<div class="picker">
+<div class="head"><h1>側抓皺長袖上衣</h1><button data-act="save" aria-label="收藏這套穿搭"><svg><use href="#mark"/></svg></button></div>
+<p id="lead"></p>
+<div id="fit"><div class="label">領型</div><div class="necks" id="neck"></div></div>
+<div id="color"><div class="label">顏色 <strong id="tone"></strong><button class="text" data-act="matrix">全部配色</button></div><div id="tones"></div></div>
+<div class="summary"><div id="swatch"></div><span id="selection"></span><div id="qty"></div></div>
+<div id="actions"><button data-act="add" class="black" id="add"></button><a target="_blank" rel="noopener" class="outline" id="shoplink"></a></div>
+<p class="muted" id="notice"></p>
+<div class="folds">
+<details><summary>領型與穿搭建議</summary><p>圓領留出鎖骨附近的空間，配一條短鍊就很乾淨。半高領把視線拉到肩頸，長鍊可以順著側邊的皺摺落下。想看兩種穿法，可以打開實穿對照。</p><button data-act="compare" class="text">並排看兩套</button></details>
+<details><summary>怎麼跟團？</summary><p>先用清單記下領型、顏色與件數，再到正式賣場選一次規格。半高領在賣場裡標為「高領」。尺寸、售價、運費及供貨以結帳頁為準，這裡不會建立訂單。</p></details></div>
+</div></section>
+<section id="daily"><div class="row"><h2>衣間日常</h2><div id="sections"></div></div><div id="stories"></div></section>
+</main>
+<footer><img src="logo.svg" alt="EDIT"><div><a href="#daily" target="_blank" rel="noopener">搭配誌</a><a href="#daily" target="_blank" rel="noopener">日常</a><a href="#select" target="_blank" rel="noopener">本期選品</a></div><p>本頁可體驗選款與試算，不會成立訂單。</p><small>ET 功能展示 · 示範賣場</small><a href="#admin">開團管理試用</a></footer>
+<dialog id="overlay"><div class="bar"><h2 id="title"></h2><button aria-label="關閉" data-act="close"><svg><use href="#x"/></svg></button></div><div id="panel"></div></dialog>
+<output id="toast" role="status"></output></body></html>

@@ -15,14 +15,22 @@ rows.push(spot)
 extraProjects.push(spot)
 const byId=new Map(rows.map(x=>[x.id,x]))
 const forId=id=>byId.get(id)
+const exhibits={studio:'studio',editorial:'edit'}
+for(const [id,dir] of Object.entries(exhibits)){
+ const item=forId(id);item.file='exhibits/'+dir+'/index.html'
+ choices[id]=()=>openExtra(item)
+}
 const openExtra=x=>{
  const title=escape(x.title),info=escape(x.info)
  if(x.file){
    reference=x.title
    modal.classList.add('wide')
    const repo=x.repo?'<a target="_blank" rel="noopener noreferrer" href="https://github.com/etetet94/'+x.repo+'">GitHub '+axis+'</a>':''
-   const note=x===spot?x.kind:x.file.startsWith('studies/')?x.kind:(x.file.startsWith('edits/')?'匿名試作':'互動試作')
-   panel.innerHTML='<div class="glassbar"><b id="modalTitle">'+title+'</b><small>'+escape(note)+'</small>'+repo+'<a target="_blank" rel="noopener noreferrer" href="'+x.file+'">獨立開啟 '+axis+'</a></div><iframe id="sandbox" allowfullscreen title="'+title+'" referrerpolicy="no-referrer" src="'+x.file+'"></iframe>'
+   const demo=x.file.startsWith('exhibits/')
+   const admin=demo?x.file.replace('index.html',['studio','casting','closet','palette'].includes(x.id)?'admin.html':'#admin'):''
+   const controls=demo?'<a href="'+admin+'" target="_blank" rel="noopener noreferrer">管理試用 '+axis+'</a>':''
+   const note=demo?'資料僅存本機':x===spot?x.kind:x.file.startsWith('studies/')?x.kind:(x.file.startsWith('edits/')?'匿名試作':'互動試作')
+   panel.innerHTML='<div class="glassbar"><b id="modalTitle">'+title+'</b><small>'+escape(note)+'</small>'+repo+controls+'<a target="_blank" rel="noopener noreferrer" href="'+x.file+'">獨立開啟 '+axis+'</a></div><iframe id="sandbox" allowfullscreen title="'+title+'" referrerpolicy="no-referrer" src="'+x.file+'"></iframe>'
  }else if(x.image){
    panel.innerHTML='<a class="proof" href="'+x.image+'" target="_blank" rel="noopener" aria-label="另開原尺寸作品"><img src="'+x.image+'" alt="'+title+'"></a>'+talk(x.svc,title,'設計稿',info)
  }

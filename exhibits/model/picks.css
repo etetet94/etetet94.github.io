@@ -1,0 +1,152 @@
+.fm-picks {
+  --jp-rule: #d5d1cb;
+  --jp-text: #665f5b;
+  width: min(91%, 1230px);
+  margin: clamp(24px, 4vw, 64px) auto clamp(54px, 8vw, 115px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(366px, 1fr);
+  align-items: center;
+  column-gap: clamp(38px, 6.7vw, 105px);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: .015em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.fm-picks * {box-sizing:border-box}
+.fm-picks :is(figure,p,h1) {margin:0}
+.fm-picks button,.fm-picks a {
+  border:0;
+  border-radius:0;
+  background:none;
+  padding:0;
+  font:inherit;
+  letter-spacing:inherit;
+  color:inherit;
+  cursor:pointer;
+  text-decoration:none;
+  touch-action:manipulation;
+}
+.fm-picks :focus-visible {outline:2px solid var(--accent);outline-offset:4px}
+.fm-picks img {display:block;width:100%;height:100%;object-fit:cover}
+.jp-gallery {
+  display:grid;
+  align-items:start;
+  grid-template-columns:minmax(47px,12%) minmax(0,1fr);
+  column-gap:clamp(12px,1.6vw,25px);
+  max-width: min(76svh, 100%);
+  width:100%;
+  justify-self:end;
+}
+.jp-strip {display:grid;gap:clamp(7px,1vw,15px)}
+.jp-strip button {display:block;aspect-ratio:4/5;overflow:hidden;opacity:.72}
+.jp-strip button[aria-pressed=true] {opacity:1;outline:1px solid var(--accent);outline-offset:3px}
+.jp-strip button:focus-visible {outline-width:2px}
+.jp-strip button:hover {opacity:1}
+.jp-photo {aspect-ratio:3/4;background:#e9e6df;overflow:hidden}
+.jp-photo img {touch-action:pan-y pinch-zoom}
+.jp-gallery figcaption {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  color:var(--jp-text);
+  font-size:13px;
+  letter-spacing:.03em;
+  margin-top:9px;
+}
+.jp-gallery figcaption i {font:italic 19px var(--display);color:var(--accent)}
+.jp-panel {max-width:496px;min-width:0;width:100%}
+.jp-panel h1 {
+  font-family:var(--display), "Songti TC", PMingLiU, serif;
+  font-size:clamp(28px, 2.88vw, 41px);
+  font-weight:500;
+  letter-spacing:.015em;
+  line-height:1.3;
+  text-wrap:balance;
+}
+.jp-panel .jp-lede {margin-top:14px;color:var(--jp-text);line-height:1.75}
+.jp-prices {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  border-block:1px solid var(--jp-rule);
+  padding-block:18px;
+  margin-top:26px;
+  font-size:13px;
+  color:var(--jp-text);
+}
+.jp-prices strong {display:block;color:var(--ink);font-weight:500;margin-top:4px;font-size:clamp(15px,1.35vw,19px)}
+.jp-controls,.jp-total {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.jp-controls {margin:18px 0 4px}
+.jp-controls .jp-all {min-height:44px;font-size:14px;text-decoration:underline;text-underline-offset:4px;color:var(--accent)}
+.jp-options {display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.jp-options .jp-choice {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:62px;
+  gap:8px;
+  border:1px solid var(--jp-rule);
+  position:relative;
+}
+.jp-options .jp-choice[aria-pressed=true] {border-color:var(--accent);color:var(--accent);background-color:#f7eae9}
+.jp-choice .jp-swatch {position:relative;overflow:hidden;width:26px;height:26px;border-radius:50%;flex:none}
+.jp-swatch img {position:absolute;max-width:none;width:800%;height:auto;top:-345%;left:-425%}
+.jp-s0 img {top:-740%;left:-140%}
+.jp-s2 img {width:1200%;top:-870%;left:-346%}
+.jp-tick {width:16px;height:16px;background:var(--accent);color:var(--paper);position:absolute;right:-1px;top:-1px;visibility:hidden}
+.jp-tick svg {width:100%;height:100%;display:block}
+.jp-choice[aria-pressed=true] .jp-tick {visibility:visible}
+.jp-total {margin:26px 0 15px;font-size:14px;flex-wrap:wrap}
+.jp-total strong {font-family:var(--display),serif;font-weight:500;font-size:clamp(24px,2.45vw,33px);line-height:1.2;letter-spacing:-.01em}
+.jp-actions {display:grid;grid-template-columns:1fr 1.35fr;gap:9px}
+.jp-actions :is(button,a,span) {display:flex;align-items:center;justify-content:center;min-height:52px;gap:12px}
+.jp-actions button {border:1px solid var(--ink);font-size:14px}
+.jp-actions button:disabled {opacity:.4;cursor:default}
+.jp-actions a {background:var(--accent);color:var(--paper)}
+@media (hover:hover) {
+  .jp-actions button:enabled:hover,.jp-actions a:hover {background:var(--ink);color:var(--paper)}
+  .jp-options .jp-choice:hover {border-color:var(--accent)}
+}
+.jp-panel .jp-note,.jp-panel details p {margin-top:12px;color:var(--jp-text);font-size:13px;line-height:1.65}
+.jp-panel input:not([hidden]) {border:1px solid var(--jp-rule);background:transparent;width:100%;font-size:16px;color:inherit;padding:10px}
+.jp-panel details {margin-top:22px;border-block:1px solid var(--jp-rule);font-size:14px}
+.jp-panel details[open] {padding-bottom:18px}
+.jp-panel summary {cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding-block:16px;list-style:none}
+.jp-panel summary::-webkit-details-marker {display:none}
+.jp-panel summary::after {content:'';width:9px;height:9px;transform:translateY(-2px) rotate(45deg);border:solid currentColor;border-width:0 1px 1px 0;margin-right:6px}
+.jp-panel details[open] summary::after {transform:translateY(2px) rotate(225deg)}
+.jp-panel details p:first-of-type {margin:0;color:var(--ink);font-size:15px}
+@media(max-width:970px) {
+  .fm-picks {column-gap:30px;grid-template-columns:minmax(0,1fr) minmax(345px,.97fr)}
+  .jp-gallery {grid-template-columns:1fr;gap:14px;max-width:100%}
+  .jp-strip {grid-row:2;grid-template-columns:repeat(6,1fr);gap:9px}
+  .jp-strip button {aspect-ratio:1}
+  .jp-total strong {font-size:24px}
+}
+@media(max-width:760px) {
+  .fm-picks {grid-template-columns:1fr;max-width:515px;gap:24px;margin-top:18px}
+  .jp-panel {max-width:none}
+  .jp-panel h1 {font-size:clamp(24px, 6.7vw, 31px)}
+  .jp-panel .jp-lede {margin-top:7px;font-size:14px}
+  .jp-prices {margin-top:16px;padding-block:12px}
+  .jp-gallery {grid-template-columns:14.6% minmax(0,1fr);gap:13px}
+  .jp-strip {grid-row:1;grid-template-columns:1fr;grid-template-rows:repeat(6,1fr);gap:9px;height:100%;min-height:0}
+  .jp-strip button {aspect-ratio:auto;min-height:0;position:relative}
+  .jp-strip img {position:absolute;inset:0}
+  .jp-gallery figcaption {font-size:12px;margin-top:6px}
+  .jp-gallery figcaption i {font-size:17px}
+  .jp-controls {margin-top:7px}
+  .jp-total {margin-top:18px}
+  .jp-total strong {font-size:23px}
+  .jp-options .jp-choice {gap:6px;font-size:14px}
+  .jp-swatch {max-width:23px;max-height:23px}
+}
+@media(max-width:395px) {
+  .jp-options .jp-choice {flex-direction:column;gap:3px;min-height:71px}
+  .jp-total {font-size:13px}
+  .jp-total strong {font-size:21px}
+  .jp-actions button {font-size:13px}
+  .jp-actions a {font-size:14px;gap:6px}
+}

@@ -10,21 +10,21 @@ const companies=[[1,"Honey Villa"],[2,"LA ONE"],[5,"MIX LAB"],[6,"OwlStay 故事
  },
  {
   "id": "casting",
-  "title": "拍攝與直播邀約",
-  "info": "把拍攝企劃和直播合作分開，讓邀約者先整理時間、形式和想法。",
+  "title": "拍攝邀約與檔期",
+  "info": "從選片、拍攝需求到檔期確認，切換中英語言，體驗收件與回覆。",
   "cat": 1,
   "svc": 1,
-  "file": "edits/casting.html",
-  "kind": "網站節錄"
+  "file": "exhibits/casting/index.html",
+  "kind": "互動網站"
  },
  {
   "id": "closet",
-  "title": "香港穿搭衣櫥",
+  "title": "穿搭衣櫥",
   "info": "用穿搭情境整理服飾，讓看照片的人能接著找單品。",
   "cat": 1,
   "svc": 1,
-  "file": "edits/closet.html",
-  "kind": "網站節錄"
+  "file": "exhibits/closet/index.html",
+  "kind": "互動網站"
  },
  {
   "id": "palette",
@@ -32,17 +32,17 @@ const companies=[[1,"Honey Villa"],[2,"LA ONE"],[5,"MIX LAB"],[6,"OwlStay 故事
   "info": "用色調串起不同拍攝系列，讓品牌從喜歡的畫面開始談合作。",
   "cat": 1,
   "svc": 1,
-  "file": "edits/palette.html",
-  "kind": "網站節錄"
+  "file": "exhibits/palette/index.html",
+  "kind": "互動網站"
  },
  {
   "id": "beauty",
   "title": "美妝放映室",
-  "info": "將開箱、上妝與試色短片整理成能按需求翻找的產品筆記。",
+  "info": "依妝容查找單品、收藏至化妝包，選擇拍攝主題並建立合作草稿。",
   "cat": 1,
   "svc": 1,
-  "file": "edits/beauty.html",
-  "kind": "網站節錄"
+  "file": "exhibits/beauty/index.html",
+  "kind": "互動網站"
  },
  {
   "id": "track",
@@ -50,8 +50,8 @@ const companies=[[1,"Honey Villa"],[2,"LA ONE"],[5,"MIX LAB"],[6,"OwlStay 故事
   "info": "把車主寫真、揪團和騎乘裝備放在同一個入口，分開處理活動與選物。",
   "cat": 1,
   "svc": 1,
-  "file": "edits/track.html",
-  "kind": "網站節錄"
+  "file": "exhibits/track/index.html",
+  "kind": "互動網站"
  },
  {
   "id": "model",
@@ -59,8 +59,8 @@ const companies=[[1,"Honey Villa"],[2,"LA ONE"],[5,"MIX LAB"],[6,"OwlStay 故事
   "info": "讓品牌依拍攝風格挑選作品，從形象企劃延伸到選品合作。",
   "cat": 1,
   "svc": 1,
-  "file": "edits/model.html",
-  "kind": "網站節錄"
+  "file": "exhibits/model/index.html",
+  "kind": "互動網站"
  },
  {
   "id": "wardrobe",
