@@ -5,7 +5,7 @@ const companies=[[1,"Honey Villa"],[2,"LA ONE"],[5,"MIX LAB"],[6,"OwlStay 故事
   "info": "旋轉機殼、拆解結構、切換 RGB 和零件。價格與機型為展示範例。",
   "cat": 1,
   "svc": 9,
-  "file": "rig/index.html",
+  "file": "build/index.html",
   "kind": "3D 互動網站"
  },
  {
@@ -65,11 +65,11 @@ const companies=[[1,"Honey Villa"],[2,"LA ONE"],[5,"MIX LAB"],[6,"OwlStay 故事
  {
   "id": "wardrobe",
   "title": "穿搭連線與選品",
-  "info": "把每回連線的下單時間、搭配和款式收在同一頁，方便回頭找。",
+  "info": "翻閱穿搭誌、比較褲長，收藏搭配並試算選款清單。管理室可調整價格、收單日期和封面。",
   "cat": 1,
   "svc": 1,
-  "file": "edits/wardrobe.html",
-  "kind": "網站節錄"
+  "file": "look/index.html",
+  "kind": "互動網站"
  },
  {
   "id": "daily",
@@ -78,7 +78,7 @@ const companies=[[1,"Honey Villa"],[2,"LA ONE"],[5,"MIX LAB"],[6,"OwlStay 故事
   "cat": 1,
   "svc": 1,
   "file": "edits/daily.html",
-  "kind": "網站節錄"
+  "kind": "互動網站"
  },
  {
   "id": "assist",
