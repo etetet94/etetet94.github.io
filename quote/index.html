@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Portform ｜外銷報價工作台</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#112f36;--line:#d7e2e1;--sea:#006f64;--muted:#526b70;--bg:#f4f7f6}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Arial,"Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#0e3037;color:#fff}nav,main{width:min(1320px,94%);margin:auto}
+nav,.bar,.brand,.tools,.split,.search{display:flex;align-items:center;gap:12px}
+nav{height:68px;gap:32px}.brand{font:bold 24px Arial;letter-spacing:-1px;gap:9px}
+svg{width:32px;height:32px;flex:none}nav .brand{margin-right:20px}nav a{display:grid;align-items:center;color:#e3f4f1;text-decoration:none;font-weight:bold;height:100%;border-bottom:3px solid transparent;padding:3px 3px 0}
+nav a[aria-current=page]{border-color:#67dfc2;color:white}nav small{margin-left:auto;color:#e3f4f1}
+main{padding:26px 0 55px}
+.bar,.split{justify-content:space-between}.bar,.tools{flex-wrap:wrap}.bar{margin-bottom:20px}
+h1,h2,p,h3{margin:0}h1{font-size:26px;line-height:1.4}h2{font-size:17px;margin-bottom:13px}h3{font-size:15px}
+p,small,label,.sub,summary{color:var(--muted);font-size:13px}p{margin-top:5px}b{font-weight:700}
+label{display:block;min-width:0}input,button,select,.btn{font:inherit;min-width:0;border:1px solid #bdcece;background:white;padding:9px 11px;border-radius:6px;color:var(--ink);line-height:1.45}
+input,select{width:100%;font-size:14px}label input{display:block;margin-top:5px}
+button,.btn,summary{cursor:pointer}button,.btn{font-weight:600;white-space:nowrap;font-size:14px;text-decoration:none}
+button:hover,.btn:hover{background:#edf5f2;border-color:var(--sea)}
+button:disabled{opacity:.5;cursor:not-allowed}.main{color:white;background:var(--sea);border-color:var(--sea);padding-inline:19px}.main:hover{background:#00564d}
+:focus-visible{outline:3px solid #e18b25;outline-offset:2px}input:user-invalid{border-color:#bc4625}
+.grid{display:grid;grid-template-columns:1.06fr 1fr;align-items:start;gap:24px}
+.grid>*,.cols>*{min-width:0}.box{background:white;border:1px solid var(--line);border-radius:10px}
+section{padding:21px 23px}section+section{border-top:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:13px 16px}
+.search{margin:0 0 16px;gap:8px}.search select{flex:1}.search input{width:34%}
+.row{display:grid;align-items:center;grid-template-columns:minmax(85px,1.6fr) .8fr 1fr 1fr 32px;gap:10px;padding:10px 0;border-bottom:1px solid #e6eceb}
+.row:last-child{border:0;padding-bottom:0}.row input{padding:8px 6px;text-align:right}.row>*:not(:first-child){text-align:right}
+.row strong{font-size:14px;overflow-wrap:anywhere}.row span{overflow-wrap:anywhere}.hd{color:var(--muted);font-size:12px;padding:0 0 7px}.rm{border:0;padding:5px;color:#5b7174;font-size:20px;text-align:center!important}
+.code{font:12px/1.55 Consolas,monospace;color:var(--muted);display:block;overflow-wrap:anywhere}
+.choices{margin-top:14px}.choices button{padding:12px;text-align:left;white-space:normal;display:flex;gap:10px;align-items:center;line-height:1.6}
+.choices button[aria-pressed=true]{background:#eef9f5;border-color:var(--sea);box-shadow:inset 0 0 0 1px var(--sea);color:#00685c}
+.choices span{display:block;font-size:16px}.choices svg{width:26px}.sub{margin:10px 0 0}.mini{font-size:12px;color:var(--sea);font-weight:bold}
+summary{margin-top:12px;width:fit-content}
+aside{background:#e1eae8;border-radius:10px;padding:16px 22px 24px;position:sticky;top:10px}
+aside>.split{margin-bottom:14px}article{background:white;padding:7%;box-shadow:0 3px 10px #122d3612;color:#1a353b;font-size:13px;overflow-wrap:anywhere}
+article .brand{font-size:21px}article .brand svg{width:28px}
+article h2{font-size:clamp(22px,2.1vw,32px);letter-spacing:-.8px;margin:0}
+article .mast{padding-bottom:20px;border-bottom:3px solid var(--sea)}
+.address{padding:22px 0;align-items:start}.address>div{max-width:49%}
+article small,th{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:700}
+article strong{display:block;font-size:15px;margin:4px 0}table{width:100%;border-collapse:collapse;text-align:right;table-layout:fixed}
+th{padding:10px 5px;background:#edf3f1}td{padding:12px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+th:first-child,td:first-child{text-align:left;width:40%}th:nth-child(2){width:13%}
+.right{text-align:right}.sums{padding-top:18px;margin-left:auto;width:76%;line-height:2}.grand{margin:10px 0 0;padding:9px 0 0;border-top:1px solid var(--sea);font-weight:bold;color:#00665d}.grand b{font-size:21px}
+footer{margin-top:28px;padding-top:13px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+footer .code{margin-top:15px;font-size:10px;letter-spacing:1.1px}
+.notice{color:#963112;font-weight:bold;margin:10px 0}#admin{max-width:1000px;margin:auto}.sku{display:grid;grid-template-columns:1fr 2fr 1fr 1fr 1fr 36px;gap:9px;align-items:end;margin-bottom:12px}
+#status{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:12px 18px;border-radius:6px;max-width:95%;width:max-content}#status:empty{display:none}
+.jump{display:none}#show{margin-top:18px}#show .tools{gap:7px}#show button{font-size:13px}
+@media screen and (max-width:1100px){.grid{gap:14px;grid-template-columns:1.08fr 1fr}section{padding:16px}aside{padding:14px}article{padding:5%}.row{gap:5px}.choices button{gap:7px;padding:9px}.choices span{font-size:14px}}
+@media screen and (max-width:940px){.grid{display:block}main{max-width:740px}aside{position:static;margin-top:16px}.jump{display:inline-block}nav small{display:none}.sku{grid-template-columns:repeat(3,1fr);padding:14px 0;border-bottom:1px solid var(--line)}.sku label:nth-child(2){grid-column:span 2}.sku button{grid-column:3}.bar{align-items:flex-start}}
+@media screen and (max-width:600px){#edit section:first-child label:nth-child(-n+2){grid-column:1/-1}.row .sum:before{content:"US$ "}.row{padding:6px 0}nav{height:58px;gap:14px;font-size:13px}nav .brand{font-size:19px;margin-right:auto;gap:4px}nav svg{width:25px}main{padding-top:18px}h1{font-size:22px}.bar{margin-bottom:14px}.tools{gap:7px}button,.btn{font-size:13px;padding:10px}.main{padding-inline:12px}.cols{gap:11px}section{padding:16px 13px}input,select,.row input{font-size:16px}input{padding:8px}.row{grid-template-columns:minmax(0,1fr) 65px 85px 32px;gap:7px}.hd{display:none}.row strong{grid-column:1/4}.row .code{display:inline;margin-left:7px}.row button{grid-area:1/4}.row input{margin-top:0}.row label{grid-row:2}.row .sum{grid-area:2/1;text-align:left;font-weight:bold;align-self:end;padding-bottom:9px}.row label:before{content:attr(data-label);font-size:12px}.search{flex-wrap:wrap}.search input{width:100%}.choices svg{display:none}.choices button{font-size:12px}aside{padding:12px 7px}article{font-size:11px;padding:5% 4%}article .brand{font-size:16px;gap:4px}article .brand svg{width:22px}article small,th{font-size:9px;letter-spacing:.4px}article h2{font-size:19px}article strong{font-size:13px}td,th{padding:9px 3px}.sums{width:90%}.grand b{font-size:18px}.sku{gap:5px}.sku input{padding:8px 4px}.sku label{font-size:11px}.split{gap:6px}#show{flex-wrap:wrap}.address{padding:17px 0}}
+@page{size:A4;margin:16mm}
+@media print{header,main>.bar,form,#admin,aside>.split,#status,.notice{display:none!important}body,main,.grid,aside,article{display:block;width:100%;max-width:none;margin:0;padding:0;background:white;box-shadow:none;position:static}article{font-size:11pt}article h2{font-size:25pt}article .brand{font-size:20pt}tr,.sums,footer{break-inside:avoid}thead{display:table-header-group}th{border-bottom:1px solid #456}article small,th{font-size:9pt}}
+</style>
+<body>
+<header><nav><span class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#65e1c2" d="M2 10 18 2l16 8-16 8zM2 15l16 8 16-8v6l-16 8L2 21z"/><path d="m2 26 16 8" fill="none" stroke="#fff" stroke-width="3"/></svg>Portform</span><a href="#quote" id="front">建立報價</a><a href="#admin" id="back">品項與費率</a><small>ET 工作坊　／　免登入試用</small></nav></header>
+<main>
+<div class="bar" id="actions"><div><h1>外銷報價單</h1><p>示例資料，未串接 ERP 或貨運商。請勿輸入個資。</p></div><div class="tools"><button id="reset">重設本單</button><a class="btn jump" href="#preview">看預覽 ↓</a><button class="main" id="print">列印 / 存成 PDF</button></div></div>
+<div class="grid" id="desk">
+<form id="edit" class="box">
+<section><h2>客戶與出貨資訊</h2><div class="cols">
+<label>買方公司（英文）<input id="buyer" required maxlength="60" value="Aster Field Supply Co."></label>
+<label>目的地（英文）<input id="dest" required maxlength="48" value="Yokohama, Japan"></label>
+<label>報價編號<input id="ref" required maxlength="32"></label>
+<label>報價日期<input id="date" type="date" min="2000-01-01" max="2099-12-31" required></label>
+</div></section>
+<section><div class="split"><h2>報價品項</h2><a href="#admin" class="mini">管理品項 ↗</a></div>
+<div class="search"><input id="search" type="search" placeholder="搜尋料號或品名" aria-label="搜尋料號或品名"><select id="pick" aria-label="選擇品項"></select><button type="button" id="add">＋ 加入</button></div>
+<div class="row hd"><span>品名 / 料號</span><span>數量</span><span>核價 USD</span><span>小計 USD</span></div>
+<div id="lines"></div><p id="warn" class="notice" role="alert" hidden></p>
+</section>
+<section><div class="split"><h2>運送方式</h2><span id="packing" class="sub"></span></div>
+<div class="cols choices">
+<button type="button" id="air"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"><path d="m2 15 6-1 9-10q4-4 4 1l-7 9 1 7-2 1-3-6-4 3-4-4ZM11 10 3 7l2-2 10 1"/></svg><div>DHL 快遞<span id="ap"></span></div></button>
+<button type="button" id="sea"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"><path d="M5 17 2 11l10-3 10 3-3 6M6 10V5h12v5M10 5V2h4v3M12 8v8M1 20q3 2 6-1 5 4 10 0 3 3 6 1"/></svg><div>海運併櫃<span id="sp"></span></div></button>
+</div><p id="basis" class="sub"></p>
+<details><summary>查看試算公式與限制</summary><p id="formula"></p><p>使用單件含包裝重量與材積加總，未另計棧板、燃油附加費、關稅及保險。修改目的地不會切換費率。</p></details>
+</section></form>
+<aside id="preview"><div class="split"><h3>英文報價預覽</h3><span class="mini" id="live" role="status">即時更新</span></div><article lang="en" id="paper"></article>
+<div class="split" id="show"><small>內部文件</small><div class="tools"><button id="cost">核價表 CSV</button><button id="pack">裝箱明細 CSV</button><button class="jump" id="print2">存成 PDF</button></div></div></aside></div>
+<div id="admin" hidden>
+<div class="bar"><div><h1>品項與費率</h1><p>只在這個瀏覽器保存示例設定。請勿匯入真實公司資料。</p></div><a class="btn" href="#quote">返回報價</a></div>
+<form class="box" id="settings"><section><h2>運費試算參數</h2><div class="cols" id="rates"></div></section>
+<section><div class="bar"><h2>商品資料</h2><div class="tools"><button type="button" id="template">下載範例 CSV</button><button type="button" id="upload">匯入 CSV</button><input type="file" accept=".csv" hidden id="file"></div></div>
+<p>匯入會依料號新增或更新，下方可先核對再儲存。單價以美元計，材積為每件包裝的立方公尺。</p>
+<div id="skus"></div><button type="button" id="new">＋ 新增品項</button></section>
+<section><p>儲存後會更新本單的運費與商品資訊，手動核定的單價會保留。返回報價會捨棄未儲存的設定。</p><p class="notice" id="error" role="alert"></p><div class="tools"><button type="submit" class="main">儲存並返回報價</button><button type="button" id="restore">載入預設值</button></div></section>
+</form></div></main><div role="status" id="status"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const fmt=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const usd=c=>fmt.format(c/100);
+const cents=n=>Math.round(Number(n)*100);
+const seed={items:[
+['AX-104','Precision Shaft',12.5,0.45,0.0012],
+['BR-220','Brass Bushing',3.8,0.12,0.0003],
+['FX-308','Flange Coupling',24.9,1.26,0.0034],
+['CN-612','Connector Set',7.25,0.08,0.0016],
+['PK-115','Foam Insert',2.6,0.06,0.0035]],rates:[18,4.6,85,58]};
+const storageKey='et.portform.v1';
+let config=structuredClone(seed),lines=[],mode='air',data,timer;
+try{const s=JSON.parse(localStorage.getItem(storageKey));if(s&&Array.isArray(s.items)&&s.items.length&&s.items.every(validItem)&&s.rates?.length===4&&s.rates.every(v=>validNumber(v,2,0,99999)))config=s}catch{}
+function toast(msg){$('status').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('status').textContent='',3800)}
+function item(key){return config.items.find(a=>a[0]===key)}
+function reset(){
+ $('edit').reset();const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+ $('date').value=d.toISOString().slice(0,10);$('ref').value='QT-'+$('date').value.replaceAll('-','')+'-01';
+ lines=config.items.slice(0,2).map((a,i)=>({key:a[0],qty:i?100:40,price:a[2],manual:false}));mode='air';options();draw();
+}
+function options(){
+ const s=$('search').value.trim().toLowerCase();
+ const matches=config.items.filter(a=>a.slice(0,2).join(' ').toLowerCase().includes(s));
+ $('pick').replaceChildren(...matches.map(a=>new Option(a[0]+' · '+a[1],a[0])));
+ $('add').disabled=!matches.length;if(!matches.length)$('pick').add(new Option('無符合品項',''));
+}
+function draw(){
+ $('lines').innerHTML=lines.map((l,i)=>'<div class="row"><strong>'+esc(item(l.key)[1])+'<span class="code">'+esc(l.key)+'</span></strong>'+
+ '<label data-label="數量"><input aria-label="'+esc(l.key)+' 數量" required type="number" inputmode="numeric" min="1" max="99999" step="1" data-field="qty" data-i="'+i+'" value="'+esc(l.qty)+'"></label>'+
+ '<label data-label="核價 USD"><input aria-label="'+esc(l.key)+' 核價 USD" required type="number" inputmode="decimal" min="0.01" max="99999.99" step=".01" data-field="price" data-i="'+i+'" value="'+esc(l.price)+'"></label>'+
+ '<span class="sum" id="sum'+i+'"></span><button type="button" class="rm" data-remove="'+i+'" aria-label="移除 '+esc(l.key)+'">×</button></div>').join('');refresh()
+}
+function refresh(){
+ const [airBase,airUnit,seaBase,seaUnit]=config.rates;
+ let grams=0,cm=0,subtotal=0;
+ const rows=lines.map((l,i)=>{
+ const a=item(l.key),q=+l.qty,u=cents(l.price),g=Math.round(a[3]*1000)*q,v=Math.round(a[4]*1e6)*q;
+ grams+=g;cm+=v;subtotal+=u*q;
+ $('sum'+i).textContent=usd(u*q);
+ return [a[0],a[1],q,u,u*q,g,v]
+ });
+ const good=lines.length>0&&$('edit').checkValidity()&&['buyer','dest','ref'].every(k=>$(k).value.trim());
+ for(const k of ['cost','pack','print','print2'])$(k).disabled=!good;
+ $('air').setAttribute('aria-pressed',mode==='air');$('sea').setAttribute('aria-pressed',mode==='sea');
+ $('warn').hidden=!!good;$('live').textContent=good?'即時更新':'尚未完成';
+ if(!good){
+ $('warn').textContent=lines.length?'請填妥抬頭、日期、正整數數量及正數單價，金額限兩位小數。':'請至少加入一項商品。';
+ for(const k of ['ap','sp','packing','paper','basis','formula'])$(k).textContent='—';
+ $('paper').textContent='請先完成左側或上方必填欄位。';data=null;return
+ }
+ const kg=grams/1000,cbm=cm/1e6,half=Math.ceil(Math.max(grams,cm/5)/500),wm=Math.max(1e6,cm,grams);
+ const air=cents(airBase)+Math.round(cents(airUnit)*half/2),sea=cents(seaBase)+Math.round(cents(seaUnit)*wm/1e6);
+ const fee=mode==='air'?air:sea,method=mode==='air'?'DHL Express':'Ocean Freight (LCL)',total=subtotal+fee;
+ data={rows,fee,method,subtotal,total,kg,cbm};
+ $('ap').textContent='US$ '+usd(air);$('sp').textContent='US$ '+usd(sea);
+ $('packing').textContent=kg.toLocaleString('en-US',{maximumFractionDigits:3})+' kg  /  '+cbm.toFixed(6).replace(/0{1,3}$/,'')+' m³';
+ $('basis').textContent=(mode==='air'?'快遞計費重 '+half/2+' kg':'海運計費量 '+wm/1e6+' W/M')+'　'+(air===sea?'兩者同價':(air<sea?'快遞':'海運')+'可省 US$ '+usd(Math.abs(air-sea)));
+ $('formula').textContent='DHL 取實重與材積重（m³ × 200 kg）的較大值，進位至半公斤。US$ '+airBase+' ＋ 每公斤 US$ '+airUnit+'。海運取公噸與立方公尺較大值，最低 1 W/M。US$ '+seaBase+' ＋ 每 W/M US$ '+seaUnit+'。';
+ const date=new Date($('date').value+'T00:00:00'),renderDate=()=>date.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),issued=renderDate();date.setDate(date.getDate()+14);
+ $('paper').innerHTML='<div class="split mast"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#006f64" d="M1 4h30L19 15H1zM1 18h16L1 31z"/></svg>Northpier</div><div class="right"><h2>Quotation</h2><span class="code">'+esc($('ref').value)+'</span></div></div>'+
+ '<div class="split address"><div><small>Prepared for</small><strong>'+esc($('buyer').value)+'</strong>'+esc($('dest').value)+'</div><div class="right"><small>Issue date</small><strong>'+issued+'</strong>Valid until '+renderDate()+'</div></div>'+
+ '<table><thead><tr><th>Item</th><th>Qty</th><th>Unit ($)</th><th>Amount ($)</th></tr></thead><tbody>'+
+ rows.map(a=>'<tr><td><b>'+esc(a[1])+'</b><span class="code">'+esc(a[0])+'</span></td><td>'+a[2]+'</td><td>'+usd(a[3])+'</td><td>'+usd(a[4])+'</td></tr>').join('')+
+ '</tbody></table><div class="sums"><div class="split">Subtotal<span>'+usd(subtotal)+'</span></div><div class="split">'+method+'<span>'+usd(fee)+'</span></div><div class="split grand">Total (USD)<b id="total">'+usd(total)+'</b></div></div>'+
+ '<footer><small>Shipping &amp; terms</small><br>From Taichung, Taiwan to '+esc($('dest').value)+'<br>'+kg+' kg &nbsp; / &nbsp; '+cbm+' m³<br>Freight is estimated. Duties, taxes and insurance are excluded.<span class="code">NORTHPIER INDUSTRIAL CO.　 /　 SAMPLE ONLY</span></footer>'
+}
+$('edit').onsubmit=e=>e.preventDefault();
+$('edit').oninput=e=>{
+ const el=e.target,d=el.dataset;
+ if(d.field){lines[d.i][d.field]=el.value;if(d.field==='price')lines[d.i].manual=true}
+ if(el.id==='search')options();refresh()
+};
+$('add').onclick=()=>{
+ const k=$('pick').value,a=item(k),l=lines.find(x=>x.key===k);
+ if(!a)return;if(l){l.qty=Math.min(99999,+l.qty+1);toast('已合併相同料號的數量')}else lines.push({key:k,qty:1,price:a[2],manual:false});
+ $('search').value='';options();draw()
+};
+$('lines').onclick=e=>{if(e.target.dataset.remove!==undefined){lines.splice(+e.target.dataset.remove,1);draw()}};
+for(const k of ['air','sea'])$(k).onclick=()=>{mode=k;refresh()};
+$('reset').onclick=()=>{if(confirm('確定要將本張報價單重設為示例？'))reset()};
+$('print').onclick=$('print2').onclick=()=>{if(data)window.print()};
+function csv(name,rows){
+ const cell=v=>{let s=String(v);if(/^\s*[=+\-@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+ const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+$('cost').onclick=()=>csv('price-review',[['報價單',$('ref').value,$('date').value,$('buyer').value,$('dest').value],['料號','品名','數量','預設單價 USD','核定單價 USD','小計 USD'],...data.rows.map(r=>[...r.slice(0,3),item(r[0])[2],r[3]/100,r[4]/100]),['商品合計','','','','',data.subtotal/100],[data.method,'','','','',data.fee/100],['總計 USD','','','','',data.total/100]]);
+$('pack').onclick=()=>csv('packing',[['報價單',$('ref').value,$('date').value,$('dest').value,data.method],['料號','品名','數量','包裝毛重 kg','材積 m³'],...data.rows.map(r=>[...r.slice(0,3),r[5]/1000,r[6]/1e6]),['總計','',data.rows.reduce((v,r)=>v+r[2],0),data.kg,data.cbm]]);
+
+const head=['sku','description','usd','kg','cbm'];
+function validNumber(x,precision,min,max){return String(x).trim()!==''&&Number.isFinite(+x)&&+x>=min&&+x<=max&&Number((+x).toFixed(precision))===+x}
+function validItem(a){return Array.isArray(a)&&a.length===5&&/^[A-Za-z0-9][\w.-]{0,17}$/.test(a[0])&&a[1].length<=60&&/^[\p{L}\p{N}]/u.test(a[1])&&validNumber(a[2],2,.01,99999.99)&&validNumber(a[3],3,.001,999)&&validNumber(a[4],6,.000001,9)}
+function validate(rows){
+ if(!rows.length||rows.length>150)throw Error('請保留 1 到 150 筆品項。');
+ const seen=new Set();
+ rows.forEach((a,i)=>{
+ if(!validItem(a))throw Error('第 '+(i+1)+' 筆格式不符。料號須以英數開頭，限 18 字元，品名以文字或數字開頭。單價、公斤、材積皆須大於零，各最多 2、3、6 位小數。');
+ if(seen.has(a[0]))throw Error('重複料號 '+a[0]);seen.add(a[0])
+ });return rows.map(a=>[a[0],a[1],...a.slice(2).map(Number)])
+}
+function sku(a){
+ let el=document.createElement('div');el.className='sku';
+ el.innerHTML=['料號','英文品名','單價 USD','毛重 kg','材積 m³'].map((t,i)=>'<label>'+t+'<input required '+(i<2?'maxlength="'+(i?60:18)+'"':'type="number" step="'+[0,0,.01,.001,.000001][i]+'" min="'+[0,0,.01,.001,.000001][i]+'" max="'+[0,0,99999.99,999,9][i]+'"')+' value="'+esc(a[i])+'"></label>').join('')+'<button type="button" class="rm" aria-label="移除此商品">×</button>';
+ el.querySelector('button').onclick=()=>el.remove();$('skus').append(el)
+}
+function readRows(){return Array.from($('skus').children,el=>Array.from(el.querySelectorAll('input'),i=>i.value.trim()))}
+function showAdmin(c){
+ $('error').textContent='';
+ $('rates').innerHTML=['DHL 基本費 USD','DHL 每公斤 USD','海運基本費 USD','海運每 W/M 單價 USD'].map((k,i)=>'<label>'+k+'<input required type="number" min="0" max="99999" step=".01" value="'+esc(c.rates[i])+'"></label>').join('');
+ $('skus').replaceChildren();c.items.forEach(sku)
+}
+$('new').onclick=()=>{sku(['','','','','']);$('skus').lastChild.querySelector('input').focus()};
+$('restore').onclick=()=>{showAdmin(seed);toast('已載入示例，儲存後套用')};
+$('template').onclick=()=>csv('items',[head,...seed.items]);
+$('upload').onclick=()=>$('file').click();
+function parseCSV(s){
+ const result=[];let row=[],field='',quoted=false,closed=false;
+ for(let i=0;i<=s.length;i++){
+ const c=s[i]??'\n';
+ if(quoted){
+ if(c==='"'){if(s[i+1]==='"'){field+='"';i++}else{quoted=false;closed=true}}else field+=c;
+ }else if(c===','||c==='\n'||c==='\r'){
+ row.push(field.trim());field='';closed=false;
+ if(c!==','){if(row.length>1||row[0])result.push(row);row=[]}
+ }else if(closed)throw Error('CSV 引號後出現多餘字元。');
+ else if(c==='"'&&!field)quoted=true;
+ else field+=c
+ }
+ if(quoted||JSON.stringify(result.shift())!==JSON.stringify(head))throw Error('請依範例檔欄位順序及格式匯入 UTF-8 CSV。');
+ if(result.some(r=>r.some(x=>/[\r\n]/.test(x))))throw Error('請移除欄位內的換行。');
+ return validate(result)
+}
+$('file').onchange=async()=>{
+ const f=$('file').files[0];if(!f)return;
+ try{
+ if(f.size>150000)throw Error('檔案上限為 150 KB。');
+ const rows=parseCSV(await f.text()),merged=new Map(readRows().map(a=>[a[0],a]));
+ if(merged.size!==readRows().length)throw Error('請先修正重複料號。');
+ rows.forEach(a=>merged.set(a[0],a));const checked=validate([...merged.values()]);
+ $('skus').replaceChildren();checked.forEach(sku);$('error').textContent='';toast('已匯入 '+rows.length+' 筆，核對後請儲存')
+ }catch(e){$('error').textContent=e.message;toast(e.message)}
+ $('file').value=''
+};
+$('settings').onsubmit=e=>{
+ e.preventDefault();
+ let items;try{items=validate(readRows())}catch(err){$('error').textContent=err.message;return}
+ const kept=lines.filter(l=>items.some(a=>a[0]===l.key));
+ if(kept.length!==lines.length&&!confirm('刪除或更改料號會從報價單移除對應項目，確定儲存？'))return;
+ config={items,rates:Array.from($('rates').querySelectorAll('input'),i=>+i.value)};lines=kept;
+ for(const l of lines)if(!l.manual)l.price=item(l.key)[2];
+ let msg='已儲存至此瀏覽器，並套用費率';
+ try{localStorage.setItem(storageKey,JSON.stringify(config))}catch{msg='瀏覽器禁止儲存，設定只在本頁有效'}
+ options();draw();location.hash='quote';toast(msg)
+};
+function route(){
+ const admin=location.hash==='#admin';
+ $('desk').hidden=$('actions').hidden=admin;$('admin').hidden=!admin;
+ $('front').setAttribute('aria-current',admin?'false':'page');$('back').setAttribute('aria-current',admin?'page':'false');
+ if(admin)showAdmin(config);
+ if(location.hash==='#preview')$('preview').scrollIntoView();else window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',route);reset();route()
+</script>
+</body></html>
