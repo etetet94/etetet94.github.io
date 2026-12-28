@@ -5,7 +5,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src about:; script-src 'sha256-wWKWX3BY8ZED33htiBA+VhXP2+JjbVuJpt3Vby/dSx0=' 'sha256-91fd6AHGVZDea1Amkcn2t8F4HjMRYJx9c64SeklwmiM='; style-src 'unsafe-inline'; img-src data: blob:; base-uri about:; form-action 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src about:; script-src 'sha256-9VUG7Dy2/RHVtjdsKtrp/KbcXDKpLkI31e7/9pzib/A=' 'sha256-91fd6AHGVZDea1Amkcn2t8F4HjMRYJx9c64SeklwmiM='; style-src 'unsafe-inline'; img-src data: blob:; base-uri about:; form-action 'none'; connect-src 'none'">
 <base href="about:srcdoc">
 <title>ET 工作坊｜互動試用</title>
 <style>html,body,iframe{width:100%;height:100%;margin:0;border:0;display:block}body{background:#f6f5f2;color:#282622;font:1rem/1.7 system-ui,sans-serif}p{margin:0;padding:14vh 8vw}</style>
@@ -35,8 +35,10 @@
       frame.referrerPolicy = 'no-referrer'
       frame.title = m[2] === 'admin' ? '管理試用' : '前台試用'
       frame.srcdoc = new TextDecoder('utf-8', {fatal:true}).decode(plain)
+      if (m[2] === 'admin') frame.addEventListener('load', () => {
+        frame.contentWindow.location.replace('about:srcdoc#admin')
+      }, {once:true})
       document.body.appendChild(frame)
-      if (m[2] === 'admin') frame.contentWindow.location.replace('about:srcdoc#admin')
       status.hidden = true
     } catch {
       if (n !== attempt) return
