@@ -15,7 +15,7 @@ rows.push(spot)
 extraProjects.push(spot)
 const byId=new Map(rows.map(x=>[x.id,x]))
 const forId=id=>byId.get(id)
-const exhibits={studio:'studio',editorial:'edit'}
+const exhibits={road:'motors',studio:'studio',editorial:'edit'}
 for(const [id,dir] of Object.entries(exhibits)){
  const item=forId(id);item.file='exhibits/'+dir+'/index.html'
  choices[id]=()=>openExtra(item)
@@ -27,7 +27,7 @@ const openExtra=x=>{
    modal.classList.add('wide')
    const repo=x.repo?'<a target="_blank" rel="noopener noreferrer" href="https://github.com/etetet94/'+x.repo+'">GitHub '+axis+'</a>':''
    const demo=x.file.startsWith('exhibits/')
-   const admin=demo?x.file.replace('index.html',['studio','casting','closet','palette'].includes(x.id)?'admin.html':'#admin'):''
+   const admin=demo?x.file.replace('index.html',x.id==='road'?'admin/':['studio','casting','closet','palette'].includes(x.id)?'admin.html':'#admin'):''
    const controls=demo?'<a href="'+admin+'" target="_blank" rel="noopener noreferrer">管理試用 '+axis+'</a>':''
    const note=demo?'資料僅存本機':x===spot?x.kind:x.file.startsWith('studies/')?x.kind:(x.file.startsWith('edits/')?'匿名試作':'互動試作')
    panel.innerHTML='<div class="glassbar"><b id="modalTitle">'+title+'</b><small>'+escape(note)+'</small>'+repo+controls+'<a target="_blank" rel="noopener noreferrer" href="'+x.file+'">獨立開啟 '+axis+'</a></div><iframe id="sandbox" allowfullscreen title="'+title+'" referrerpolicy="no-referrer" src="'+x.file+'"></iframe>'
