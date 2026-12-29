@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1e27">
+<title>航海圖集｜黑潮歸航・ET.工作坊</title>
+<meta name="description" content="從潮牙灣出發，帶著自己的船員跨海討賞金。看看黑潮歸航的帆船、島嶼與海戰實機畫面。">
+<meta property="og:image" content="https://etetet94.github.io/Board.webp">
+<link rel="stylesheet" href="wake.css">
+<link rel="preload" as="image" href="wake/muster.webp">
+<script>if(top!==self)document.documentElement.className="inside"</script>
+<script src="wake.js" defer></script>
+</head>
+<body data-page="ocean">
+<main class="atlas">
+ <div class="scene home" id="scene">
+  <img id="art" class="art" src="wake/muster.webp" alt="日落時分，三桅帆船停在風車旁的港灣" fetchpriority="high">
+  <header class="masthead">
+   <svg viewBox="0 0 64 54" class="sigil" aria-hidden="true"><g fill="currentColor"><path d="M31 0v36H9Q27 24 31 0m3 8v26h20Q43 29 34 8M4 39q25 3 57-5L49 45l-31 2z"/><path d="M3 48q6 4 14 1t15 0 15 0 14 0q-5-1-14 3t-15 0-15 0-14-4M34 1q6-2 13 2-6-1-13 3z"/></g></svg>
+   <h1>黑潮歸航</h1>
+   <p>船上有六隻毛球，港裡有張懸賞令。<br>能不能帶著戰利品回港，就看誰肯先停火，<br class="wide-only">回頭補上那個洞。</p>
+   <div class="calls"><a class="watch" data-go="sea-film" href="sea-film.html"><span aria-hidden="true">▶</span> 看一分鐘海戰</a><a class="build" data-go="crew" href="crew.html">挑船員</a></div>
+  </header>
+  <div class="time" aria-label="切換港口光線與天氣" role="group"></div>
+  <button class="enlarge" data-zoom="art" aria-label="放大這張畫面" title="放大這張畫面"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 9V3h6m4 0h6v6m0 4v6h-6m-4 0H3v-6"/></svg></button>
+ </div>
+ <section class="plates" aria-label="航海圖集">
+  <div class="caption">
+   <div class="story" aria-live="polite" aria-atomic="true"><span id="folio"></span><div><h2 id="location"></h2><p id="story"></p></div></div>
+   <div class="leaf"><button aria-label="上一張" title="上一張" data-leaf="-1">‹</button><button aria-label="下一張" title="下一張" data-leaf="1">›</button></div>
+  </div>
+  <nav class="strip" aria-label="選擇實機畫面"></nav>
+  <div class="fine"><span>《黑潮歸航》開發版　UE5 實機擷取</span><button data-go="ask">洽詢遊戲製作</button></div>
+ </section>
+</main>
+<dialog class="lightbox" aria-label="放大檢視"><form method="dialog"><button aria-label="關閉放大檢視" title="關閉">×</button></form><img alt=""></dialog>
+</body>
+</html>

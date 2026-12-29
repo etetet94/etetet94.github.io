@@ -1,14 +1,34 @@
 <!doctype html>
-<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>我們真的會開船｜遊戲剪輯分鏡</title>
-<style>*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,sans-serif}button,select,input,textarea{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}button,input,select{min-height:38px}button:hover{filter:brightness(1.13)}:focus-visible{outline:3px solid #1598d9;outline-offset:2px}h1,h2,p{margin:0}img{max-width:100%}button:disabled{cursor:default;opacity:.55}
-body{background:#111114;color:#eee}main{max-width:1230px;margin:auto;padding:2vw}header,.bar{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:10px 0;flex-wrap:wrap}header{font:600 15px system-ui;letter-spacing:.05em}small{color:#aaa}figure{margin:0;text-align:center;background:black}figure img{width:100%;max-height:59vh;display:block;object-fit:contain}input{accent-color:#ffb541;flex:1;min-width:60px}b{color:#ffb541;font:14px monospace}section{display:grid;grid-template-columns:7fr 7fr 6fr 10fr;gap:4px}section button{border:2px solid transparent;background:#252528;padding:0;text-align:left;overflow:hidden}section button[aria-pressed=true]{border-color:#ffb541}section img{display:block;height:clamp(48px,8vh,102px);width:100%;object-fit:cover}section span{display:block;padding:4px 7px;font-size:13px}#play{min-width:86px;background:#efefed;color:#141414;border-radius:2px;font-weight:600}p{color:#b5b5ba;margin-top:15px;font-size:14px}@media(max-width:580px){main{padding:14px}header,.bar{gap:6px}figure img{height:40vh}section{grid-template-columns:repeat(2,1fr);gap:8px}section img{height:12vh}section span{font-size:12px}#play{min-width:56px}b{font-size:12px}}</style><main><header>我們真的會開船 <small>遊戲實機圖　/　30 秒分鏡重組</small></header><figure><img alt="航海遊戲實機截圖"></figure><div class="bar"><button id="play">播放</button><input type="range" min="0" max="30" value="0" step=".1" aria-label="播放位置"><b>00:00 / 00:30</b></div><section></section><p aria-live="polite"></p></main>
-<script>
-const q=s=>document.querySelector(s),qa=s=>Array.from(document.querySelectorAll(s));const cuts=[['Board','碼頭',0,'用棧橋引導視線，讓觀眾先看見角色、船與目的地。'],['CitrusTrail','上島',7,'由海面切至陸地，沿著小徑往島上走。'],['Caldera','火山',14,'用火山地形的暖色調，接上下一幕的冷色海面。'],['Breach','海戰',20,'切到甲板視角，對準迎面而來的海怪。']]
-let k=-1,timer,start
-function seek(t){const i=cuts.findLastIndex(c=>c[2]<=t);q('input').value=t;q('b').textContent='00:'+String(Math.floor(t)).padStart(2,'0')+' / 00:30'
-if(k!==i){k=i;q('figure img').src='../'+cuts[i][0]+'.webp';qa('section button').forEach((e,j)=>e.setAttribute('aria-pressed',i===j));q('p').textContent='0'+(i+1)+'　'+cuts[i][3]}}
-cuts.forEach(([file,name,t])=>{let b=document.createElement('button');b.innerHTML='<img alt="" src="../'+file+'.webp"><span>'+String(t).padStart(2,'0')+'s　'+name+'</span>';b.onclick=()=>{pause();seek(t)};q('section').append(b)})
-function pause(){clearInterval(timer);timer=null;q('#play').textContent='播放'}
-q('#play').onclick=()=>{if(timer)return pause();if(+q('input').value>=30)seek(0);start=performance.now()-Number(q('input').value)*1000; q('#play').textContent='暫停';timer=setInterval(()=>{let t=Math.min((performance.now()-start)/1000,30);seek(t);if(t>=30)pause()},100)}
-q('input').oninput=e=>{pause();seek(+e.target.value)};document.onvisibilitychange=()=>{if(document.hidden)pause()};seek(0)
-</script></html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1e27">
+<title>一分鐘海戰｜黑潮歸航・ET.工作坊</title>
+<meta name="description" content="一分鐘的開發版實錄。從船砲齊射、接舷搜船到修補船身，挑戰暴風裡的巨獸。">
+<meta property="og:image" content="https://etetet94.github.io/Board.webp">
+<link rel="stylesheet" href="wake.css">
+
+<script>if(top!==self)document.documentElement.className="inside"</script>
+<script src="wake.js" defer></script>
+</head>
+<body data-page="sea-film">
+<main class="cinema">
+ <section class="theater" aria-label="播放器">
+  <video id="film" class="record" poster="wake/still.webp" controls playsinline preload="metadata" aria-label="黑潮歸航，一分鐘懸賞戰實錄">
+   <source src="wake/blackwake.mp4" type="video/mp4">
+   <track src="wake/zh-Hant.vtt" kind="captions" srclang="zh-Hant" label="繁體中文">
+   <a href="wake/blackwake.mp4">開啟影片檔</a>
+  </video>
+  <button type="button" class="premiere" id="start" aria-label="播放一分鐘實錄"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4 29 16 9 28z"/></svg></button>
+ </section>
+ <section class="reel">
+  <div class="cut"><h1>一分鐘海戰</h1><p>單人懸賞戰，開發版自動操作實錄。畫面與聲音取自遊戲。</p></div>
+  <nav class="chapters" aria-label="跳至影片段落"></nav>
+  <div class="file"><a href="wake/blackwake.mp4" class="watch" download="DriftCrew-60s.mp4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> 下載 MP4</a><a class="build" data-go="crew" href="crew.html">挑船員</a></div>
+  <p class="hint" id="download-help">1080p，含遊戲原音。若手機直接播放，請從分享選單儲存影片。</p>
+ </section>
+</main>
+<dialog class="lightbox" aria-label="放大檢視"><form method="dialog"><button aria-label="關閉放大檢視" title="關閉">×</button></form><img alt=""></dialog>
+</body>
+</html>

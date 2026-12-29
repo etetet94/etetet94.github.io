@@ -36,8 +36,15 @@ const openExtra=x=>{
  }
 }
 extraProjects.forEach(x=>{choices[x.id]=()=>openExtra(x)})
+const voyageLabels={ocean:'航海圖集',crew:'船員編隊','sea-film':'實機影片'}
+forId('ocean').file='studies/blackwake.html'
+choices.ocean=()=>openExtra(forId('ocean'))
 window.addEventListener('message',e=>{
- if(e.origin===location.origin&&e.data==='et-close-film'&&e.source===q('#sandbox')?.contentWindow&&modal.open)q('#dismiss').click()
+ if(e.origin!==location.origin||e.source!==q('#sandbox')?.contentWindow||!modal.open)return
+ if(e.data==='et-close-film')q('#dismiss').click()
+ if(!Object.hasOwn(voyageLabels,modal.dataset.view)||e.data?.type!=='wake:navigate')return
+ if(e.data.to==='ask')go('ask',8)
+ else if(Object.hasOwn(voyageLabels,e.data.to))go(e.data.to)
 })
 const favorites=['pc','studio','ocean','beauty','track','affogato','coastal','model','daily','palette','closet','wardrobe','casting','editorial','road','spring','game','markets','caption','cp-wild']
 const catalog=[...favorites.map(forId),...rows.filter(r=>!favorites.includes(r.id))]
@@ -60,7 +67,7 @@ for(const [id,ids] of Object.entries(series)){
     }
     const tabs=document.createElement('div')
     tabs.className='chapters'
-    tabs.innerHTML=ids.map(key=>'<button data-demo="'+key+'" aria-pressed="'+(key===k)+'">'+escape(forId(key).title)+'</button>').join('')
+    tabs.innerHTML=ids.map(key=>'<button data-demo="'+key+'" aria-pressed="'+(key===k)+'">'+escape(id==='ocean'?voyageLabels[key]:forId(key).title)+'</button>').join('')
     panel.prepend(tabs)
   }
  }
@@ -71,7 +78,6 @@ forId('mahjong').title='TaiwanMahjong・麻將系統'
 forId('discord').title='Sapphire・Discord 社群機器人'
 forId('hunter').title='DataHunter・AI 數據獵手'
 forId('volume').title='量化指標・裸 K 量價支壓'
-forId('ocean').info='從碼頭登船到遠洋海戰。看四張實機畫面，或切換到編隊示範與 30 秒剪輯分鏡。'
 categories[5]='遊戲與互動'
 const exhibit=catalog.filter(x=>!owners[x.id]||owners[x.id]===x.id)
 window.exhibition={rows:exhibit,services,categories,catalog,owners,series}

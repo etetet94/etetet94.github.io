@@ -114,7 +114,7 @@ function setupCard(article,w){
 }
 function installPortfolio(){
  const grid=q('#gallery');
- grid.innerHTML=works.map(([id,cat,num,title,kind])=>'<article class="project" data-cat="'+cat+'" data-key="'+id+'" aria-label="'+title+'"><div class="live lv-'+id+'"></div><button class="fullcase" data-demo="'+id+'" aria-label="開啟完整作品，'+title+'"><span><b class="workname">'+title+'</b><small>'+kind+'</small></span><span class="openLabel">'+({affogato:'切換版本',sale:'看全片',sound:'看全片',explainer:'影片集',studio:'完整選片',letter:'編輯教案',editorial:'自由搭配',road:'比較規格',cue:'校對室',ocean:'放大',shop:'完整試算',print:'看菜單',game:'完整遊戲',caption:'看短片',coastal:'換風格'}[id]||'完整作品')+'<svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></span></button></article>').join('');
+ grid.innerHTML=works.map(([id,cat,num,title,kind])=>'<article class="project" data-cat="'+cat+'" data-key="'+id+'" aria-label="'+title+'"><div class="live lv-'+id+'"></div><button class="fullcase" data-demo="'+id+'" aria-label="開啟完整作品，'+title+'"><span><b class="workname">'+title+'</b><small>'+kind+'</small></span><span class="openLabel">'+({affogato:'切換版本',sale:'看全片',sound:'看全片',explainer:'影片集',studio:'完整選片',letter:'編輯教案',editorial:'自由搭配',road:'比較規格',cue:'校對室',ocean:'看實機',shop:'完整試算',print:'看菜單',game:'完整遊戲',caption:'看短片',coastal:'換風格'}[id]||'完整作品')+'<svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></span></button></article>').join('');
  all('.project').forEach((el,i)=>setupCard(el,works[i]));
 }
 function activateLibrary(){
