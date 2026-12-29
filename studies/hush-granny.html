@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>阿嬤還在睡　Hush, Granny!｜ET 工作坊</title>
+<meta name="description" content="一人抬一邊，誰來看阿嬤？探索 ET 開發中的 3D 多人派對遊戲，從海景豪宅到校園，看看合搬、潛行和追逐的實機畫面。">
+<meta property="og:title" content="阿嬤還在睡　Hush, Granny!">
+<meta property="og:image" content="https://etetet94.github.io/studies/hush/cover.webp">
+<meta name="theme-color" content="#1b104a">
+<link rel="icon" href="../medusa.svg">
+<style>
+*{box-sizing:border-box}
+html{background:#191045;color:#fffbf2;font-family:"Microsoft JhengHei","PingFang TC",system-ui,sans-serif;scroll-behavior:smooth}
+body,figure,h1,h2,p{margin:0}
+button,a{color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{text-decoration:none}
+button{background:none;border:0;padding:0}
+:focus-visible{outline:3px solid #ffe362;outline-offset:5px}
+main{margin:auto;max-width:1400px}
+.hero{isolation:isolate;position:relative;background:#251065;overflow:hidden}
+.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:76% 50%;z-index:-2}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1d1054 0%,#231059e8 15%,#25106078 36%,transparent 54%);z-index:-1}
+.lead{padding:clamp(24px,4vw,58px) 5.8% 5%;min-height:min(54vw,756px);display:flex;align-items:flex-start;flex-direction:column;justify-content:center}
+.home{display:inline-block;color:#e1d9ff;font-weight:700;font-size:14px;margin-bottom:clamp(26px,4.2vw,58px)}
+.home:hover{text-decoration:underline}
+.tag{display:flex;align-items:center;gap:9px;font-weight:700;font-size:clamp(13px,1.15vw,17px);letter-spacing:.06em;color:#fff6c7}
+.tag:before{content:"";width:9px;height:9px;border-radius:50%;background:#ffdf54;box-shadow:0 0 0 4px #ffdf5420}
+h1{margin:.16em 0 .12em -.035em;font-size:clamp(54px,7.6vw,108px);font-weight:1000;line-height:.99;letter-spacing:-.045em;text-shadow:0 .058em #491f8b,0 .09em #130942;transform:rotate(-5deg) skew(-4deg);transform-origin:0 60%}
+h1 span{display:block;color:#ffde51}
+h1 i{display:inline-block;color:#92f3ff;font:bold italic .36em Georgia,serif;transform:translate(.22em,-1.3em) rotate(14deg);letter-spacing:.04em}
+.en{font:italic 700 clamp(18px,2.1vw,29px) Georgia,serif;color:#fff}
+.hook{font-size:clamp(16px,1.67vw,23px);font-weight:800;margin:1em 0}
+.jump{border-radius:12px;color:#241348;background:#ffdc4b;padding:13px 21px;font-weight:900;box-shadow:0 4px #d97b30;display:inline-block}
+.jump:hover{background:#ffec89}
+.jump:active{transform:translateY(2px);box-shadow:0 2px #d97b30}
+.jump b{margin-left:15px}
+.gallery{position:relative;background:#211455;padding:clamp(30px,4vw,58px) 5.8%}
+.gallery:before{content:"";position:absolute;top:-6px;left:0;width:100%;height:7px;background:repeating-linear-gradient(-54deg,#ffd845 0 20px,#2d196c 20px 39px)}
+.intro{display:grid;grid-template-columns: minmax(250px,38%) 1fr;gap:4%;align-items:center;margin-bottom:30px}
+h2{font-size:clamp(26px,3.15vw,42px);letter-spacing:-.045em;line-height:1.3}
+.intro p,.notes{color:#e3dff5;font-size:clamp(15px,1.3vw,18px);line-height:1.85}
+.stage{display:grid;grid-template-columns:26% 1fr;gap:4%;align-items:start}
+.places{display:grid;gap:12px}
+.places button{border-radius:12px;text-align:left;display:grid;padding:14px 16px;background:#312069;gap:4px;box-shadow:inset 0 0 0 1px #fff1}
+.places strong{font-size:clamp(16px,1.6vw,22px)}
+.places span{color:#cdc4ed;font-size:14px}
+.places [aria-pressed=true]{background:#ffdb53;color:#2a1554;box-shadow:0 3px #cb7730}
+.places [aria-pressed=true] span{color:#58345d}
+.places button:hover{box-shadow:inset 0 0 0 2px #fff9}
+.screen{display:block;position:relative;background:#100931;border-radius:14px;overflow:hidden}
+#frame{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.screen span{position:absolute;bottom:12px;right:12px;background:#1b104ad9;border-radius:7px;font-size:13px;padding:7px 11px;color:white}
+.screen:hover span{background:#191045}
+.angles{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px}
+.angles button{padding:7px 0 8px;border-bottom:3px solid transparent;color:#d1c8f3;font-size:16px;font-weight:700}
+.angles button[aria-pressed=true]{border-color:#ffdc4b;color:#ffdc4b}
+.angles button:hover{color:white}
+.notes{margin-top:12px;min-height:3.7em}
+footer{display:flex;justify-content:space-between;gap:12px 25px;flex-wrap:wrap;padding:24px 5.8%;color:#d7cef7;font-size:14px;line-height:1.7}
+footer a{font-weight:bold;color:#ffdf64}
+.framed .home,.framed footer a{display:none}
+@media(max-width:840px){
+ .lead{padding:24px 4.5% 30px}.home{margin-bottom:26px}.hook{margin:.85em 0}.jump{font-size:14px;padding:11px 17px}
+ .places button{padding:12px}.places span{font-size:12px}.intro{display:block}.intro h2{margin-bottom:10px}
+}
+@media(max-width:680px){
+ .hero{background:#261064}.poster{position:relative;display:block;width:100%;height:68vw;object-position:92% 50%}
+ .hero:after{inset:0 0 auto;height:68.2vw;background:linear-gradient(0deg,#261064 0%,transparent 33%)}
+ .lead{min-height:0;margin-top:-13vw;padding:0 6% 34px}.home{position:absolute;left:4%;top:14px;background:#211455df;border-radius:9px;padding:7px 10px;font-size:12px}
+ h1{order:-1;font-size:clamp(35px,11.7vw,78px);margin:0 0 5px;letter-spacing:-.06em;text-shadow:0 3px 0 #35196c,0 5px 1px #170941;transform:rotate(-3deg)}
+ h1 span{display:inline}h1 i{display:none}.tag{margin-top:12px;font-size:13px}.en{display:none}.hook{font-size:18px;margin:15px 0}
+ .gallery{padding:30px 5% 18px}.intro{margin-bottom:18px}.stage{display:block}
+ .places{display:flex;gap:6px;margin-bottom:18px}.places button{padding:10px 4px;flex:1;text-align:center;border-radius:8px}.places strong{font-size:15px}.places span{display:none}
+ .angles{justify-content:space-between;gap:0;margin-top:12px}.angles button{font-size:15px}
+ .screen{border-radius:9px}.screen span{font-size:12px;right:8px;bottom:8px;padding:5px 7px}
+ footer{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+ <img class="poster" src="hush/cover.webp" width="1672" height="941" fetchpriority="high" alt="阿嬤高舉拖鞋追著抱走招財貓的玩家，前方還有一塊香蕉皮。">
+ <div class="lead">
+  <a class="home" href="../">‹　ET 工作坊</a>
+  <p class="tag">開發中　3D 多人派對遊戲</p>
+  <h1>阿嬤<i aria-hidden="true">zZ</i><span>還在睡</span></h1>
+  <p class="en" lang="en">Hush, Granny!</p>
+  <p class="hook">一人抬一邊，誰來看阿嬤？</p>
+  <a class="jump" href="#scenes">看實機畫面<b aria-hidden="true">↓</b></a>
+ </div>
+</header>
+<section class="gallery" id="scenes" aria-labelledby="title">
+ <div class="intro">
+  <h2 id="title">搬得動，還得跑得掉。</h2>
+  <p>最多 12 人一隊，把值錢的物品送到裝車區，湊足目標金額再一起撤離。重物得找隊友合抬，撞壞了會折價。想快一點？先確定沒人把鬧鐘塞給你。</p>
+ </div>
+ <div class="stage">
+  <div class="places" role="group" aria-label="選擇遊戲場景">
+   <button type="button" aria-pressed="true"><strong>海景豪宅</strong><span>阿嬤的拖鞋</span></button>
+   <button type="button" aria-pressed="false"><strong>體育館</strong><span>體育老師的哨子</span></button>
+   <button type="button" aria-pressed="false"><strong>學校</strong><span>保安的手電筒</span></button>
+  </div>
+  <figure>
+   <a class="screen" href="hush/villa-cast.webp" target="_blank" rel="noopener">
+    <img id="frame" src="hush/villa-cast.webp" width="1280" height="720" alt="海景豪宅裡，阿嬤揮著拖鞋和小狗一起追來。">
+    <span>另開大圖 ↗</span>
+   </a>
+   <figcaption>
+    <div class="angles" role="group" aria-label="切換實機畫面">
+     <button type="button" aria-pressed="true">追兵現身</button>
+     <button type="button" aria-pressed="false">隊友合搬</button>
+     <button type="button" aria-pressed="false">第一人稱視角</button>
+    </div>
+    <p class="notes" aria-live="polite" aria-atomic="true">腳步聲引來小狗，接著就輪到阿嬤出場。看見她舉起拖鞋，記得先閃。</p>
+   </figcaption>
+  </figure>
+ </div>
+</section>
+<footer><span>ET 工作坊　開發中版本的遊戲畫面，內容可能調整。</span><a href="../gallery.html?cat=5">瀏覽其他遊戲作品 ↗</a></footer>
+</main>
+<script>
+if (window.top !== window.self) document.body.classList.add('framed')
+const places = [...document.querySelectorAll('.places button')]
+const angles = [...document.querySelectorAll('.angles button')]
+const frame = document.querySelector('#frame')
+const shots = [
+ ['villa', '腳步聲引來小狗，接著就輪到阿嬤出場。看見她舉起拖鞋，記得先閃。','一架鋼琴堵在客廳中央。隊友得先說好移動方向，才有辦法一起把它搬出去。','從客廳望過去，樓梯和走廊都在視線內。先看好回程路線，再決定第一件搬什麼。'],
+ ['gym','體育老師拿著哨子衝進球場。場地很空曠，你要往哪裡躲？','兩位隊友一前一後扛著跑步機穿過球場。想急轉彎，得先等另一頭跟上。','站在球場這頭就能看見遠處的看台。籃球和獎盃就在眼前，先拿哪一個？'],
+ ['school','保安拿著手電筒沿走廊追來。想救出被關住的隊友，可以先到遠處製造聲響，把看守引開。','兩名隊友抬著販賣機，正好擋住走廊。走在前面的玩家還得幫忙盯著追兵。','教室沿著走廊兩側排開。從第一人稱視角看，連腳邊的投影機都得留意。']
+]
+let place=0, angle=0
+function refresh(){
+ const row=shots[place]
+ const path='hush/'+row[0]+'-'+['cast','duo','initial'][angle]+'.webp'
+ const note=row[angle+1]
+ frame.src=path
+ frame.alt=places[place].querySelector('strong').textContent+'。'+note
+ frame.parentElement.href=path
+ document.querySelector('.notes').textContent=note
+ places.forEach((button,i)=>button.setAttribute('aria-pressed',String(place===i)))
+ angles.forEach((button,i)=>button.setAttribute('aria-pressed',String(angle===i)))
+}
+places.forEach((button,i)=>button.onclick=()=>{place=i;refresh()})
+angles.forEach((button,i)=>button.onclick=()=>{angle=i;refresh()})
+</script>
+</body></html>

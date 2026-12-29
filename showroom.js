@@ -11,8 +11,13 @@ const spot={id:'spot',title:'ET 現貨戰情室',kind:'現貨回測與即時行�
  file:'/et-quant-card/spot-lab/',
  info:'回放幣安現貨 120 天的權益與成交筆數，對照手續費、滑價和回撤。切到即時行情查看公開報價。僅展示研究結果，沒有下單功能。',
  terms:'現貨戰情室 Spot Lab 幣安 Binance USDT 高頻交易 量化研究 回測 風控 即時報價 交易成本'}
-rows.push(spot)
-extraProjects.push(spot)
+const granny={id:'hush-granny',title:'阿嬤還在睡',kind:'多人派對遊戲・開發中',cat:5,svc:8,
+ file:'studies/hush-granny.html',
+ info:'一人抬一邊，誰來看阿嬤？和隊友合搬鋼琴，想辦法避開追兵，把家具平安送上車。看三張地圖的開發中實機畫面。',
+ terms:'Hush Granny 阿嬤還在睡 多人連線 合作派對 3D 遊戲 海景豪宅 學校 體育館 Three.js',
+ features:['多人合作','物理搬運','潛行追逐']}
+rows.push(spot,granny)
+extraProjects.push(spot,granny)
 const byId=new Map(rows.map(x=>[x.id,x]))
 const forId=id=>byId.get(id)
 const exhibits={road:'motors',studio:'studio',editorial:'edit'}
@@ -79,7 +84,9 @@ forId('discord').title='Sapphire・Discord 社群機器人'
 forId('hunter').title='DataHunter・AI 數據獵手'
 forId('volume').title='量化指標・裸 K 量價支壓'
 categories[5]='遊戲與互動'
-const exhibit=catalog.filter(x=>!owners[x.id]||owners[x.id]===x.id)
+// Keep catalog order stable for existing texture coordinates. Group the games only in the display order.
+const exhibit=catalog.filter(x=>x!==granny&&(!owners[x.id]||owners[x.id]===x.id))
+exhibit.splice(exhibit.indexOf(forId('ocean'))+1,0,granny)
 window.exhibition={rows:exhibit,services,categories,catalog,owners,series}
 const scope=[
  [1,'釐清訪客要完成的動作，規劃網站架構、頁面動線與手機操作。可承接介面設計、前端開發、內容管理與既有系統串接。','交付響應式網頁、操作說明及約定的上線設定。'],
